@@ -34,6 +34,7 @@ Use the local `smart-search` command as the default execution layer for web rese
 ## Routing
 
 - `search`: single-pass retrieval: Jev or local rules select one suitable channel, which returns results and sources; no automatic assessment, follow-up, filtering, or synthesis.
+- `collect`: opt in to one parallel round across explicitly named link providers when cross-provider coverage matters. Only send a query to providers authorized for that query. Check `provider_attempts` and `found_by`, then fetch the relevant originals. All discovered links are unread.
 - `route`: explain capability routing locally without executing providers; `--router-mode jev --remote` explicitly opts into a potentially billable TypeSafe judgment.
 - `research`: shared bounded loop with Jev or local routing for complementary discovery, fetch/read, evidence gaps, and optional synthesis.
 - `deep`: offline Deep Research planner; it does not run providers, fetch pages, or replace default `search`.

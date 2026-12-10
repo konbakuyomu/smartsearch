@@ -991,6 +991,21 @@ def _format_skills_markdown(data: dict[str, Any]) -> str:
 
 
 def _format_markdown(command: str, data: dict[str, Any]) -> str:
+    if command == "collect":
+        lines = [tr("# Discovered links (unread)"), ""]
+        if data.get("error"):
+            lines.extend([tr("Error: {0}", data["error"]), ""])
+        lines.extend(_markdown_table(
+            [tr("Provider"), tr("Status"), tr("Link count"), tr("Error")],
+            [[a["provider"], a["status"], a["result_count"], a["error"]] for a in data["provider_attempts"]],
+        ))
+        lines.append("")
+        lines.extend(_markdown_table(
+            [tr("Title"), "URL", tr("Found by")],
+            [[s["title"], s["url"], ", ".join(s["found_by"])] for s in data["sources"]],
+            exact_headers={"URL"},
+        ))
+        return "\n".join(lines).rstrip() + "\n"
     if command == "search":
         if not data.get("ok", False) and (data.get("error") or data.get("error_type")):
             lines = [tr('# Smart Search Search'), ""]
@@ -1190,6 +1205,10 @@ def _plain_result_lines(data: dict[str, Any]) -> list[str]:
 
 
 def _format_content(command: str, data: dict[str, Any]) -> str:
+    if command == "collect":
+        if not data["ok"]:
+            return tr("Error: {0}", _error_summary(data)) + "\n"
+        return "".join(f"{s['url']}\t{','.join(s['found_by'])}\n" for s in data["sources"])
     if command in {"search", "fetch", "context7-docs", "research"}:
         content = data.get("content")
         if content:
@@ -2458,6 +2477,9 @@ async def _run_async_impl(args: argparse.Namespace) -> int:
             search_kwargs["timeout_seconds"] = args.timeout
         data = await service.search(args.query, **search_kwargs)
         return _print_result("search", data, args.format, args.output)
+    if args.command == "collect":
+        data = await service.collect(args.query, providers=args.providers, timeout_seconds=args.timeout)
+        return _print_result("collect", data, args.format, args.output)
     if args.command == "route":
         data = await service.route(args.query, validation=args.validation, mode=args.router_mode, allow_remote=args.remote)
         return _print_result("route", data, args.format, args.output)
@@ -3025,6 +3047,13 @@ def build_parser() -> argparse.ArgumentParser:
         help="Total search budget in seconds; overrides SMART_SEARCH_TIMEOUT_SECONDS.",
     )
     _add_format_args(search_parser)
+
+    collect_parser = sub.add_parser("collect", help="Collect unread links from explicitly named providers in parallel.")
+    collect_parser.add_argument("query")
+    collect_parser.add_argument("--providers", required=True, help="Comma-separated link search providers, e.g. exa,tavily.")
+    collect_parser.add_argument("--timeout", type=float, metavar="SECONDS",
+                                help="Total search budget in seconds; overrides SMART_SEARCH_TIMEOUT_SECONDS.")
+    _add_format_args(collect_parser)
 
     route_parser = sub.add_parser(
         "route", aliases=COMMAND_ALIASES["route"], help="Explain intent routing without running providers."

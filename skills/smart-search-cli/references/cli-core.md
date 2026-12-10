@@ -21,6 +21,7 @@
 ## Commands
 
 - `smart-search search QUERY [--platform NAME] [--model ID] [--extra-sources N] [--validation fast|balanced|strict] [--fallback auto|off] [--providers auto|CSV] [--stream|--no-stream] [--timeout SECONDS] [--format json|markdown|content] [--output PATH]` (`--timeout` overrides the persisted `SMART_SEARCH_TIMEOUT_SECONDS` total budget)
+- `smart-search collect QUERY --providers exa,tavily [--timeout SECONDS] [--format json|markdown|content] [--output PATH]` runs one discovery round across the listed providers. Each may charge for its request. Inspect `partial_success` and per-provider status. Multiple entries in `found_by` can point to the same source. Use `fetch` to read it. Adding `openai-compatible` requires Responses web search tools and a completed web search call for accepted model links.
 - `smart-search route QUERY [--validation fast|balanced|strict] [--router-mode jev|local] [--remote] [--format json|markdown|content] [--output PATH]`
 - `smart-search fetch URL [--format json|markdown|content] [--output PATH]`
 - `smart-search exa-search QUERY [--num-results N] [--search-type neural|keyword|auto] [--include-text] [--include-highlights] [--start-published-date YYYY-MM-DD] [--include-domains DOMAIN...] [--exclude-domains DOMAIN...] [--category NAME] [--format json|markdown|content] [--output PATH]`
