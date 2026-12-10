@@ -5,6 +5,7 @@ from .deepseek import DeepSeekToolsProvider
 from .openai_compatible import OpenAICompatibleSearchProvider
 from .xai_responses import XAIResponsesSearchProvider
 from .exa import ExaSearchProvider
+from .gemini import GeminiSearchProvider
 from .jina import JinaReaderProvider
 from .sciverse import SciverseProvider
 from .specstream import SpecStreamFetchProvider, SpecStreamSearchProvider
@@ -22,6 +23,7 @@ __all__ = [
     "OpenAICompatibleSearchProvider",
     "XAIResponsesSearchProvider",
     "ExaSearchProvider",
+    "GeminiSearchProvider",
     "JinaReaderProvider",
     "SciverseProvider",
     "SpecStreamFetchProvider",

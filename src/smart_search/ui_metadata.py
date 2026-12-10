@@ -442,6 +442,28 @@ CONFIG_FIELDS: tuple[ConfigField, ...] = (
        label_zh="DeepSeek 超时（秒）", label_en="DeepSeek timeout (seconds)",
        default="60", provider="deepseek", capabilities=("web_search", "web_fetch")),
 
+    # ---- providers: Gemini Search (experimental) -------------------------
+    _f(key="GEMINI_SEARCH_API_KEY", section="providers", tier="enhancement", kind="secret",
+       label_zh="Gemini 搜索密钥（实验性）", label_en="Gemini search API key (experimental)",
+       help_zh="配置专用密钥和模型后才启用。测试会执行一次可能计费的 Google 搜索。",
+       help_en="Requires a dedicated key and a model. Testing runs one potentially billable grounded search.",
+       provider="gemini", capabilities=("web_search",), key_url="https://aistudio.google.com/apikey",
+       docs_url="https://ai.google.dev/gemini-api/docs/google-search"),
+    _f(key="GEMINI_SEARCH_MODEL", section="providers", tier="enhancement", kind="text",
+       label_zh="Gemini 搜索模型", label_en="Gemini search model",
+       help_zh="填入支持 Google 搜索的 generateContent 模型 ID。",
+       help_en="A generateContent model ID with Google Search support.",
+       provider="gemini", capabilities=("web_search",)),
+    _f(key="GEMINI_SEARCH_API_URL", section="providers", tier="advanced", kind="url",
+       label_zh="Gemini 搜索接口地址", label_en="Gemini search API base URL",
+       help_zh="填写可信的 HTTPS 地址，包含版本路径，密钥会发送至此地址。",
+       help_en="Trusted HTTPS base including the API version. Requests send the key to this host.",
+       default="https://generativelanguage.googleapis.com/v1beta", provider="gemini", capabilities=("web_search",)),
+    _f(key="GEMINI_SEARCH_TIMEOUT_SECONDS", section="providers", tier="advanced", kind="float",
+       label_zh="Gemini 搜索超时（秒）", label_en="Gemini search timeout (seconds)",
+       help_zh="单次 Gemini 搜索的网络超时。", help_en="Network timeout for a Gemini search request.",
+       default="60", provider="gemini", capabilities=("web_search",)),
+
     # ---- providers: SpecStream (experimental) ----------------------------
     _f(key="SPECSTREAM_API_KEY", section="providers", tier="enhancement", kind="secret",
        label_zh="SpecStream API Key", label_en="SpecStream API key",

@@ -19,6 +19,7 @@ PROVIDERS = [
     ("tinyfish", "TINYFISH_ENABLED", "TINYFISH_API_KEY", "web_fetch"),
     ("deepseek", "DEEPSEEK_ENABLED", "DEEPSEEK_API_KEY", "web_fetch"),
     ("specstream", "SPECSTREAM_ENABLED", "SPECSTREAM_API_KEY", "web_fetch"),
+    ("gemini", "GEMINI_SEARCH_ENABLED", "GEMINI_SEARCH_API_KEY", "web_search"),
     ("jina", "JINA_ENABLED", "JINA_API_KEY", "web_fetch"),
     ("anysearch", "ANYSEARCH_ENABLED", "ANYSEARCH_API_KEY", "vertical_search"),
     ("sciverse", "SCIVERSE_ENABLED", "SCIVERSE_API_TOKEN", "vertical_search"),
@@ -28,6 +29,7 @@ PROVIDERS = [
 @pytest.fixture
 def configured_providers():
     values = {credential: "synthetic-preserved-key" for _, _, credential, _ in PROVIDERS}
+    values["GEMINI_SEARCH_MODEL"] = "test-model"
     values["OPENAI_COMPATIBLE_API_URL"] = "https://example.invalid/v1"
     assert config.update_config_values(values)["ok"]
     return values
