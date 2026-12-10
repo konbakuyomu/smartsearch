@@ -13,6 +13,7 @@ from urllib.parse import urlparse
 import httpx
 
 from . import jev_search
+from .collection import collect
 from .config import config
 from . import activity
 from .jev import JevClient, noul

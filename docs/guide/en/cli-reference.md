@@ -8,15 +8,17 @@ Generated from the current command parser. See the [CLI guide](cli.md) for examp
 
 ```text
 usage: smart-search [-h] [--lang {auto,zh,en}] [-v]
-                    {agent-guide,search,s,route,rt,route-calibrate,route-cal,rcal,fetch,f,map,m,exa-search,exa,x,exa-similar,xs,zhipu-search,z,zp,zhipu-mcp-search,zmcp-search,zhipu-mcp-reader,zmcp-reader,zhipu-mcp-search-doc,zmcp-doc,zhipu-mcp-repo-structure,zmcp-tree,zhipu-mcp-read-file,zmcp-file,anysearch-domains,as-domains,anysearch-search,as-search,as,anysearch-extract,as-extract,anysearch-batch,as-batch,sciverse-catalog,sv-catalog,sciverse-search,sv-search,sv,sciverse-semantic,sv-semantic,sciverse-read,sv-read,sciverse-relations,sv-relations,context7-library,c7,ctx7,context7-docs,c7d,c7docs,ctx7-docs,deep,dr,research,rs,smoke,sm,doctor,d,diagnose,diag,model,mdl,skills,skill,providers,prov,ui,web,setup,init,config,cfg,regression,reg} ...
+                    {agent-guide,search,s,collect,route,rt,route-calibrate,route-cal,rcal,fetch,f,map,m,exa-search,exa,x,exa-similar,xs,zhipu-search,z,zp,zhipu-mcp-search,zmcp-search,zhipu-mcp-reader,zmcp-reader,zhipu-mcp-search-doc,zmcp-doc,zhipu-mcp-repo-structure,zmcp-tree,zhipu-mcp-read-file,zmcp-file,anysearch-domains,as-domains,anysearch-search,as-search,as,anysearch-extract,as-extract,anysearch-batch,as-batch,sciverse-catalog,sv-catalog,sciverse-search,sv-search,sv,sciverse-semantic,sv-semantic,sciverse-read,sv-read,sciverse-relations,sv-relations,context7-library,c7,ctx7,context7-docs,c7d,c7docs,ctx7-docs,deep,dr,research,rs,smoke,sm,doctor,d,diagnose,diag,model,mdl,skills,skill,providers,prov,ui,web,setup,init,config,cfg,regression,reg} ...
 
 Smart Search CLI for AI-agent web research.
 
 positional arguments:
-  {agent-guide,search,s,route,rt,route-calibrate,route-cal,rcal,fetch,f,map,m,exa-search,exa,x,exa-similar,xs,zhipu-search,z,zp,zhipu-mcp-search,zmcp-search,zhipu-mcp-reader,zmcp-reader,zhipu-mcp-search-doc,zmcp-doc,zhipu-mcp-repo-structure,zmcp-tree,zhipu-mcp-read-file,zmcp-file,anysearch-domains,as-domains,anysearch-search,as-search,as,anysearch-extract,as-extract,anysearch-batch,as-batch,sciverse-catalog,sv-catalog,sciverse-search,sv-search,sv,sciverse-semantic,sv-semantic,sciverse-read,sv-read,sciverse-relations,sv-relations,context7-library,c7,ctx7,context7-docs,c7d,c7docs,ctx7-docs,deep,dr,research,rs,smoke,sm,doctor,d,diagnose,diag,model,mdl,skills,skill,providers,prov,ui,web,setup,init,config,cfg,regression,reg}
+  {agent-guide,search,s,collect,route,rt,route-calibrate,route-cal,rcal,fetch,f,map,m,exa-search,exa,x,exa-similar,xs,zhipu-search,z,zp,zhipu-mcp-search,zmcp-search,zhipu-mcp-reader,zmcp-reader,zhipu-mcp-search-doc,zmcp-doc,zhipu-mcp-repo-structure,zmcp-tree,zhipu-mcp-read-file,zmcp-file,anysearch-domains,as-domains,anysearch-search,as-search,as,anysearch-extract,as-extract,anysearch-batch,as-batch,sciverse-catalog,sv-catalog,sciverse-search,sv-search,sv,sciverse-semantic,sv-semantic,sciverse-read,sv-read,sciverse-relations,sv-relations,context7-library,c7,ctx7,context7-docs,c7d,c7docs,ctx7-docs,deep,dr,research,rs,smoke,sm,doctor,d,diagnose,diag,model,mdl,skills,skill,providers,prov,ui,web,setup,init,config,cfg,regression,reg}
     agent-guide         Read the current CLI instructions for Agents.
     search (s)          Run single-pass retrieval through one selected
                         channel.
+    collect             Collect unread links from explicitly named providers
+                        in parallel.
     route (rt)          Explain intent routing without running providers.
     route-calibrate (route-cal, rcal)
                         Retired compatibility command; no remote calibration
@@ -145,6 +147,33 @@ options:
 ```
 
 Parser defaults: `--platform` = ``; `--model` = ``; `--extra-sources` = `0`; `--validation` = ``; `--fallback` = ``; `--providers` = `auto`; `--no-stream` = `True`; `--format` = `json`; `--output` = ``.
+
+## `smart-search collect`
+
+```text
+usage: smart-search collect [-h] [--lang {auto,zh,en}] --providers PROVIDERS
+                            [--timeout SECONDS]
+                            [--format {json,markdown,content}]
+                            [--output OUTPUT]
+                            query
+
+positional arguments:
+  query
+
+options:
+  -h, --help            show this help message and exit
+  --lang {auto,zh,en}   Interface language for this call; does not change the
+                        saved preference.
+  --providers PROVIDERS
+                        Comma-separated link search providers, e.g.
+                        exa,tavily.
+  --timeout SECONDS     Total search budget in seconds; overrides
+                        SMART_SEARCH_TIMEOUT_SECONDS.
+  --format {json,markdown,content}
+  --output OUTPUT       Write rendered output to a file.
+```
+
+Parser defaults: `--format` = `json`; `--output` = ``.
 
 ## `smart-search route`
 

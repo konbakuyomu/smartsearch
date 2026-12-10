@@ -18354,5 +18354,53 @@
   "Research was cancelled before any source was read; returning discovered URLs only.": [
     "研究在读取任何来源之前已取消，只返回已发现的网址。",
     "Research was cancelled before any source was read; returning discovered URLs only."
+  ],
+  "Collect unread links from explicitly named providers in parallel.": [
+    "并发查询明确指定的服务商，收集未读链接。",
+    "Collect unread links from explicitly named providers in parallel."
+  ],
+  "Comma-separated link search providers, e.g. exa,tavily.": [
+    "用逗号分隔链接检索服务商，例如 exa,tavily。",
+    "Comma-separated link search providers, e.g. exa,tavily."
+  ],
+  "# Discovered links (unread)": [
+    "# 候选链接（未读）",
+    "# Discovered links (unread)"
+  ],
+  "Link count": [
+    "链接数",
+    "Link count"
+  ],
+  "Found by": [
+    "发现渠道",
+    "Found by"
+  ],
+  "Specify link search providers for collect, for example --providers exa,tavily.": [
+    "请为 collect 指定支持链接检索的服务商，例如 --providers exa,tavily。",
+    "Specify link search providers for collect, for example --providers exa,tavily."
+  ],
+  "No enabled configured channels match this question and --providers": [
+    "当前问题和 --providers 限制下没有已配置且启用的匹配渠道。",
+    "No enabled configured channels match this question and --providers"
+  ],
+  "Provider is on cooldown": [
+    "该服务商处于冷却期。",
+    "Provider is on cooldown"
+  ],
+  "collect requires Responses web search tools for openai-compatible.": [
+    "在 collect 中使用 openai-compatible 需配置 Responses 联网搜索工具。",
+    "collect requires Responses web search tools for openai-compatible."
+  ],
+  "Search deadline exhausted": [
+    "搜索总时限已耗尽。",
+    "Search deadline exhausted"
+  ],
+  "No completed web search call was observed.": [
+    "未观察到已完成的联网搜索调用。",
+    "No completed web search call was observed."
+  ],
+  "No usable source links were returned.": [
+    "未返回可用的来源链接。",
+    "No usable source links were returned."
   ]
 }
