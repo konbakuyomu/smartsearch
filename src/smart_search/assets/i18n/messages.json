@@ -18354,5 +18354,41 @@
   "Research was cancelled before any source was read; returning discovered URLs only.": [
     "研究在读取任何来源之前已取消，只返回已发现的网址。",
     "Research was cancelled before any source was read; returning discovered URLs only."
+  ],
+  "Completed web_search_call observed: {0}": [
+    "观察到已完成的 web_search_call：{0}",
+    "Completed web_search_call observed: {0}"
+  ],
+  "Found {0} source(s) but observed no completed web_search_call.": [
+    "返回了 {0} 个来源，但未观察到已完成的 web_search_call。",
+    "Found {0} source(s) but observed no completed web_search_call."
+  ],
+  "Found {0} source(s).": [
+    "返回了 {0} 个来源。",
+    "Found {0} source(s)."
+  ],
+  "Web probe source count: {0}": [
+    "联网探针返回的来源数：{0}",
+    "Web probe source count: {0}"
+  ],
+  "Web search probe passed: {0}": [
+    "联网搜索探针通过：{0}",
+    "Web search probe passed: {0}"
+  ],
+  "{0} Connectivity only. To test web search, run `smart-search diagnose openai-compatible` (may incur charges).": [
+    "{0} 这里只测试了连通性。要检查联网搜索，请运行 `smart-search diagnose openai-compatible`（可能计费）。",
+    "{0} Connectivity only. To test web search, run `smart-search diagnose openai-compatible` (may incur charges)."
+  ],
+  "{0} This probe returned links without a completed web_search_call. Check whether the provider forwards tool events. Set OPENAI_COMPATIBLE_REQUIRE_WEB_SEARCH=true to require a completed call during search.": [
+    "{0} 本次探针返回了链接，但未观察到已完成的 web_search_call。请检查服务商是否转发工具事件。如需在搜索时强制核验，请设置 OPENAI_COMPATIBLE_REQUIRE_WEB_SEARCH=true。",
+    "{0} This probe returned links without a completed web_search_call. Check whether the provider forwards tool events. Set OPENAI_COMPATIBLE_REQUIRE_WEB_SEARCH=true to require a completed call during search."
+  ],
+  "Connectivity passed, but the web search probe did not pass.": [
+    "接口连通，联网搜索探针未通过。",
+    "Connectivity passed, but the web search probe did not pass."
+  ],
+  "{0} A web_search_call completed, but the answer did not pass the source check. Inspect the answer and its citations.": [
+    "{0} 已观察到完成的 web_search_call，但回答未通过来源检查。请核对回答及其引用。",
+    "{0} A web_search_call completed, but the answer did not pass the source check. Inspect the answer and its citations."
   ]
 }
