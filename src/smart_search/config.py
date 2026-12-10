@@ -65,6 +65,7 @@ class Config:
         "yuanbao": "YUANBAO_ENABLED",
         "deepseek": "DEEPSEEK_ENABLED",
         "specstream": "SPECSTREAM_ENABLED",
+        "gemini": "GEMINI_SEARCH_ENABLED",
         "jina": "JINA_ENABLED",
         "anysearch": "ANYSEARCH_ENABLED",
         "sciverse": "SCIVERSE_ENABLED",
@@ -143,6 +144,10 @@ class Config:
         "SPECSTREAM_SEARCH_API_URL",
         "SPECSTREAM_FETCH_API_URL",
         "SPECSTREAM_TIMEOUT_SECONDS",
+        "GEMINI_SEARCH_API_KEY",
+        "GEMINI_SEARCH_API_URL",
+        "GEMINI_SEARCH_MODEL",
+        "GEMINI_SEARCH_TIMEOUT_SECONDS",
         "ANYSEARCH_API_KEY",
         "ANYSEARCH_API_URL",
         "ANYSEARCH_TIMEOUT_SECONDS",
@@ -814,7 +819,7 @@ class Config:
             validate_jev_value(key, value)
             return
         if key in {"SMART_SEARCH_TIMEOUT_SECONDS", "TINYFISH_TIMEOUT_SECONDS", "YUANBAO_TIMEOUT_SECONDS", "DEEPSEEK_TIMEOUT_SECONDS",
-                   "SPECSTREAM_TIMEOUT_SECONDS"}:
+                   "SPECSTREAM_TIMEOUT_SECONDS", "GEMINI_SEARCH_TIMEOUT_SECONDS"}:
             self._parse_positive_float_value(key, value)
             return
         if key == "SMART_SEARCH_PROVIDER_COOLDOWN_SECONDS":
@@ -1054,6 +1059,22 @@ class Config:
     @property
     def firecrawl_api_key(self) -> str | None:
         return self._get_config_value("FIRECRAWL_API_KEY")
+
+    @property
+    def gemini_search_api_key(self) -> str | None:
+        return self._get_config_value("GEMINI_SEARCH_API_KEY")
+
+    @property
+    def gemini_search_api_url(self) -> str:
+        return self._get_config_value("GEMINI_SEARCH_API_URL") or "https://generativelanguage.googleapis.com/v1beta"
+
+    @property
+    def gemini_search_model(self) -> str:
+        return (self._get_config_value("GEMINI_SEARCH_MODEL") or "").strip()
+
+    @property
+    def gemini_search_timeout(self) -> float:
+        return self._positive_float_value("GEMINI_SEARCH_TIMEOUT_SECONDS", "60")
 
     @property
     def specstream_api_key(self) -> str | None:
@@ -1442,6 +1463,10 @@ class Config:
             "SPECSTREAM_FETCH_API_URL": self.specstream_fetch_api_url,
             "SPECSTREAM_API_KEY": self._mask_api_key(self.specstream_api_key) if self.specstream_api_key else tr('未配置'),
             "SPECSTREAM_TIMEOUT_SECONDS": self.specstream_timeout,
+            "GEMINI_SEARCH_API_KEY": self._mask_api_key(self.gemini_search_api_key) if self.gemini_search_api_key else tr('未配置'),
+            "GEMINI_SEARCH_API_URL": self.gemini_search_api_url,
+            "GEMINI_SEARCH_MODEL": self.gemini_search_model,
+            "GEMINI_SEARCH_TIMEOUT_SECONDS": self.gemini_search_timeout,
             "ANYSEARCH_API_URL": self.anysearch_api_url,
             "ANYSEARCH_API_KEY": self._mask_api_key(self.anysearch_api_key) if self.anysearch_api_key else tr('未配置'),
             "ANYSEARCH_TIMEOUT_SECONDS": self.anysearch_timeout,
