@@ -92,8 +92,8 @@ def test_xai_reasoning_effort_is_optional_text():
     assert field.kind == "text"
     assert field.choices == ()
     assert field.default == ""
-    assert "low / medium / high" in field.help_zh
-    assert "low / medium / high" in field.help_en
+    assert "none / low / medium / high / xhigh" in field.help_zh
+    assert "none / low / medium / high / xhigh" in field.help_en
 
 
 def test_openai_compatible_tools_is_a_free_text_field():

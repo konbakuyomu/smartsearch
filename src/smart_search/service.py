@@ -2831,13 +2831,8 @@ async def zhipu_search(
 async def context7_library(name: str, query: str = "") -> dict[str, Any]:
     if disabled := _provider_disabled_result("context7"):
         return disabled
-    api_key = config.context7_api_key
-    if not api_key:
-        return {
-            "ok": False,
-            "error_type": "config_error",
-            "error": source_message('CONTEXT7_API_KEY 未配置。请运行 `smart-search setup`，或使用 `smart-search config set CONTEXT7_API_KEY <key>`。'),
-        }
+    # Context7 serves anonymous requests at a lower rate limit; a key raises it.
+    api_key = config.context7_api_key or ""
     provider = Context7Provider(config.context7_base_url, api_key, config.context7_timeout)
     activity.progress("provider_request", "context7")
     raw = await provider.library(name, query)
@@ -2845,21 +2840,14 @@ async def context7_library(name: str, query: str = "") -> dict[str, Any]:
         data = json.loads(raw)
     except json.JSONDecodeError:
         return {"ok": False, "error_type": "parse_error", "error": sanitize_provider_error_message(raw)}
-    if not data.get("ok", False):
-        data.setdefault("error_type", "network_error")
-    return data
+    return _context7_result(data, api_key)
 
 
 async def context7_docs(library_id: str, query: str) -> dict[str, Any]:
     if disabled := _provider_disabled_result("context7"):
         return disabled
-    api_key = config.context7_api_key
-    if not api_key:
-        return {
-            "ok": False,
-            "error_type": "config_error",
-            "error": source_message('CONTEXT7_API_KEY 未配置。请运行 `smart-search setup`，或使用 `smart-search config set CONTEXT7_API_KEY <key>`。'),
-        }
+    # Context7 serves anonymous requests at a lower rate limit; a key raises it.
+    api_key = config.context7_api_key or ""
     provider = Context7Provider(config.context7_base_url, api_key, config.context7_timeout)
     activity.progress("provider_request", "context7")
     raw = await provider.docs(library_id, query)
@@ -2867,8 +2855,16 @@ async def context7_docs(library_id: str, query: str) -> dict[str, Any]:
         data = json.loads(raw)
     except json.JSONDecodeError:
         return {"ok": False, "error_type": "parse_error", "error": sanitize_provider_error_message(raw)}
+    return _context7_result(data, api_key)
+
+
+def _context7_result(data: dict[str, Any], api_key: str) -> dict[str, Any]:
     if not data.get("ok", False):
         data.setdefault("error_type", "network_error")
+        if not api_key and data["error_type"] in {"rate_limited", "auth_error"}:
+            data["error"] = source_message(
+                '{0} Context7 was called without an API key, which has a low rate limit. '
+                'Set CONTEXT7_API_KEY for higher limits.', data.get("error", ""))
     return data
 
 
@@ -3575,7 +3571,9 @@ async def _test_context7_connection() -> dict[str, Any]:
     if disabled := _provider_disabled_result("context7"):
         return disabled
     if not config.context7_api_key:
-        return {"status": "not_configured", "message": source_message('CONTEXT7_API_KEY 未设置，Context7 功能不可用')}
+        return {"status": "not_configured", "message": source_message(
+            'CONTEXT7_API_KEY is not set. Automatic routing skips Context7, but `context7-library` and `context7-docs` '
+            'still work anonymously at a lower rate limit.')}
     result = await context7_library("react", "hooks")
     if result.get("ok"):
         return {"status": "ok", "message": source_message('Context7 API 可用'), "response_time_ms": result.get("elapsed_ms", 0)}

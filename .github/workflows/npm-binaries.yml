@@ -38,6 +38,19 @@ jobs:
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
+      # mise-action extracts its Windows zip with unzip. Since December 2026 the
+      # Windows runners no longer find Git's unzip.exe on PATH, so add it back.
+      - name: Make unzip available for mise-action
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          if (Get-Command unzip -ErrorAction SilentlyContinue) { exit 0 }
+          $gitUsr = Join-Path $env:ProgramFiles 'Git\usr\bin'
+          if (Test-Path (Join-Path $gitUsr 'unzip.exe')) {
+            Add-Content -Path $env:GITHUB_PATH -Value $gitUsr
+          } else {
+            choco install unzip -y --no-progress
+          }
       - uses: jdx/mise-action@v4
       - name: Select release version
         if: inputs.version != ''

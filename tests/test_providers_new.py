@@ -314,3 +314,70 @@ async def test_zhipu_provider_keeps_an_empty_result_set_successful(monkeypatch):
 
     assert data["ok"] is True
     assert data["results"] == []
+
+
+def _mock_context7(monkeypatch, handler):
+    client = httpx.AsyncClient
+    monkeypatch.setattr("smart_search.providers.context7.httpx.AsyncClient",
+                        lambda **kwargs: client(transport=httpx.MockTransport(handler), **kwargs))
+
+
+@pytest.mark.asyncio
+async def test_context7_commands_work_anonymously_without_a_key(monkeypatch):
+    from smart_search import service
+
+    seen = []
+
+    def handler(request):
+        seen.append(request)
+        if request.url.path == "/api/v2/libs/search":
+            return httpx.Response(200, json={"results": [{"id": "/reactjs/react.dev", "title": "React"}]})
+        return httpx.Response(200, json={"codeSnippets": [{"codeTitle": "useEffect"}], "infoSnippets": []})
+
+    _mock_context7(monkeypatch, handler)
+    library = await service.context7_library("react", "hooks")
+    docs = await service.context7_docs("/reactjs/react.dev", "hooks")
+
+    assert library["ok"] and library["results"][0]["id"] == "/reactjs/react.dev"
+    assert docs["ok"] and docs["total"] == 1
+    assert len(seen) == 2 and all("authorization" not in request.headers for request in seen)
+
+
+@pytest.mark.asyncio
+async def test_context7_sends_the_key_when_configured(monkeypatch):
+    from smart_search import service
+
+    monkeypatch.setenv("CONTEXT7_API_KEY", "ctx7-secret")
+    seen = []
+
+    def handler(request):
+        seen.append(request.headers.get("authorization"))
+        return httpx.Response(200, json={"results": []})
+
+    _mock_context7(monkeypatch, handler)
+    assert (await service.context7_library("react"))["ok"]
+    assert seen == ["Bearer ctx7-secret"]
+
+
+@pytest.mark.asyncio
+async def test_anonymous_context7_rate_limit_suggests_a_key(monkeypatch):
+    from smart_search import service
+
+    monkeypatch.setenv("SMART_SEARCH_RETRY_MAX_ATTEMPTS", "0")
+    _mock_context7(monkeypatch, lambda request: httpx.Response(429, json={"error": "rate_limited"}))
+
+    data = await service.context7_library("react")
+
+    assert data["ok"] is False
+    assert data["error_type"] == "rate_limited"
+    assert "CONTEXT7_API_KEY" in data["error"]
+
+
+@pytest.mark.asyncio
+async def test_context7_connection_test_without_a_key_stays_offline_and_names_anonymous_use():
+    from smart_search import service
+
+    result = await service._test_context7_connection()
+
+    assert result["status"] == "not_configured"
+    assert "context7-library" in result["message"]

@@ -43,7 +43,7 @@ flowchart LR
 | 能力 | 做什么 | 可选服务商 |
 | --- | --- | --- |
 | 主搜索 | 由模型联网搜索并回答，附引用 | xAI、OpenAI 兼容接口 |
-| 文档检索 | 查软件库、API 文档和官方页面 | Context7、Exa |
+| 文档检索 | 查软件库、API 文档和官方页面 | Context7、Exa（Context7 不填 key 时只有显式命令匿名可用，自动路由需要 key） |
 | 网页搜索 | 发现网页和摘录 | 智谱、智谱 Coding Plan、Tavily、TinyFish、DeepSeek、Firecrawl、元宝搜索、SpecStream（实验性） |
 | 网页抓取 | 把已知网址读成正文 | Jina、Firecrawl、智谱网页阅读、Tavily、TinyFish、DeepSeek、SpecStream（实验性） |
 | 垂直检索（实验性） | 特定领域与学术检索 | AnySearch、SciVerse（只在明确指定时调用） |
