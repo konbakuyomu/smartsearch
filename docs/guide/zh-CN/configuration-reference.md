@@ -12,7 +12,7 @@
 | `XAI_API_URL` | 用官方地址就别动。走代理或中转时才改。 | `url` | `https://api.x.ai/v1` |
 | `XAI_MODEL` | 留空用默认模型。 | `text` | `grok-4-fast` |
 | `XAI_TOOLS` | 逗号分隔。可选 web_search 和 x_search。 | `web_search, x_search` | `web_search,x_search` |
-| `XAI_REASONING_EFFORT` | 允许值 low / medium / high；留空表示不发送 reasoning.effort。 | `text` | 未设置 |
+| `XAI_REASONING_EFFORT` | 允许值 none / low / medium / high / xhigh，取决于模型（例如 xhigh 需要 grok-4.6 及以上，none 只有 grok-4.3 等可关闭推理的模型支持）；留空表示不发送 reasoning.effort。 | `text` | 未设置 |
 | `XAI_STREAM` | 开启后普通搜索和深入搜索的 xAI 请求都用 stream=true；命令行 --stream / --no-stream 可单次覆盖。流式失败不会改用非流式重试。 | `bool` | `false` |
 | `OPENAI_COMPATIBLE_API_URL` | 任何兼容 OpenAI 协议的服务都行。要和下面的 key 一起填才算配好。 | `url` | 未设置 |
 | `OPENAI_COMPATIBLE_API_KEY` | 下面的链接是 OpenAI 官方的。用中转或第三方服务的话，key 去对应服务商那里拿。 | `secret` | 未设置 |

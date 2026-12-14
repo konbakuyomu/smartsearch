@@ -12,7 +12,7 @@ Generated from current configuration metadata. Active keys appear below. Retired
 | `XAI_API_URL` | Leave it alone unless you go through a proxy or relay. | `url` | `https://api.x.ai/v1` |
 | `XAI_MODEL` | Leave empty for the default model. | `text` | `grok-4-fast` |
 | `XAI_TOOLS` | Comma separated. web_search and x_search are the supported values. | `web_search, x_search` | `web_search,x_search` |
-| `XAI_REASONING_EFFORT` | Allowed values: low / medium / high; leave empty to omit reasoning.effort. | `text` | Not set |
+| `XAI_REASONING_EFFORT` | Allowed values: none / low / medium / high / xhigh, depending on the model (for example, xhigh needs grok-4.6 or later, and none only works on models that can turn reasoning off, such as grok-4.3); leave empty to omit reasoning.effort. | `text` | Not set |
 | `XAI_STREAM` | When on, xAI requests in search and research use stream=true; --stream / --no-stream overrides a single run. A failed stream is not retried without streaming. | `bool` | `false` |
 | `OPENAI_COMPATIBLE_API_URL` | Any OpenAI-protocol service works. Counts as configured only together with the key below. | `url` | Not set |
 | `OPENAI_COMPATIBLE_API_KEY` | The link below is OpenAI's own. Using a relay or another provider? Get the key from them instead. | `secret` | Not set |

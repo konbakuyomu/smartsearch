@@ -861,7 +861,7 @@ def test_legacy_main_search_config_keys_are_ignored_from_saved_config(monkeypatc
     assert saved["XAI_API_KEY"].startswith("xai-")
 
 
-@pytest.mark.parametrize("value", ["low", "Medium", " HIGH "])
+@pytest.mark.parametrize("value", ["none", "low", "Medium", " HIGH ", "XHigh"])
 def test_xai_reasoning_effort_validation(monkeypatch, tmp_path, value):
     config_file = _reset_config(monkeypatch, tmp_path)
     assert service.config.xai_reasoning_effort == ""
