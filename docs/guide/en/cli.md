@@ -254,6 +254,18 @@ smart-search smoke --mock --format json
 smart-search regression
 ```
 
+## Collect candidate links from named providers
+
+```sh
+smart-search collect "Python free threading PEP 779" --providers exa,tavily --timeout 30
+```
+
+Choose `collect` to send the same public query to each named provider in one parallel round. Each request may use paid quota. For `search`, `--providers` limits the candidates and one successful provider can suffice. Choose `research` for page reading and follow-up searches.
+
+List provider IDs explicitly. Supported providers are Exa, AnySearch, web search providers and optionally `openai-compatible` with Responses and `web_search` or `web_search_preview`. Only model links backed by a completed web search call qualify. There is no automatic expansion, Jev call, page fetch or synthesis. Unknown or unsupported IDs fail before dispatch. Disabled, unconfigured and cooling providers are skipped.
+
+JSON records each attempt in `provider_attempts` under a shared deadline. At least one usable link gives exit code 0. If another channel failed, was skipped or returned no links, `partial_success` and `degraded` are true. Inspect `sources[].found_by` for discovery channels. Shared links count once. All links have `read=false`. Use `fetch` before citing an original. Content output lists URLs and provider IDs separated by a tab.
+
 ## Offline first check
 
 Without `--remote`, `route` explains which capabilities a query needs locally, so it returns exit code `0` on a fresh install with no API key:

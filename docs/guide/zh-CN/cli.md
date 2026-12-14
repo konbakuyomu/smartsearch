@@ -242,6 +242,18 @@ smart-search smoke --mock --format json
 smart-search regression
 ```
 
+## 从指定服务商收集候选链接
+
+```sh
+smart-search collect "Python 自由线程 PEP 779" --providers exa,tavily --timeout 30
+```
+
+需要比较多家服务的覆盖面时，可用 `collect` 把同一条公开查询并发发送给点名的服务商。每家都可能计费。普通 `search` 的 `--providers` 只限定候选范围，首家成功即可结束。需要读页和补搜时可用 `research`。
+
+必须显式列出服务商 ID。支持 Exa、AnySearch、网页搜索服务商，以及配置了 Responses 和 `web_search` 或 `web_search_preview` 的 `openai-compatible`。模型返回的链接须有已完成的联网调用记录。命令不扩大渠道范围，不调用 Jev、不抓取网页、不汇总。未知或不支持的 ID 会在发送查询前报错。未配置、禁用或冷却中的渠道会跳过。
+
+各渠道共用总时限，JSON 的 `provider_attempts` 记录每家状态。有可用链接就返回退出码 0。此时如果另有渠道失败、跳过或没有可用链接，`partial_success` 和 `degraded` 都为真。相同链接只保留一条，`sources[].found_by` 列出发现它的渠道。所有候选均标为 `read=false`，引用前用 `fetch` 核对原文。content 格式按行输出 URL 和渠道 ID，两者用制表符分隔。
+
 ## 不联网的首次检查
 
 `route` 只做能力路由判断，一个 provider 都不会调，所以在什么都没配的新装环境里也能跑通，退出码 `0`：
