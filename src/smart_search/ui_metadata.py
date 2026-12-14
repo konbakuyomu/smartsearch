@@ -243,8 +243,8 @@ CONFIG_FIELDS: tuple[ConfigField, ...] = (
     # ---- providers: Context7 ----------------------------------------------
     _f(key="CONTEXT7_API_KEY", section="providers", tier="essential", kind="secret",
        label_zh="Context7 API Key", label_en="Context7 API key",
-       help_zh="查开源库文档用。文档检索能力的另一个选项。",
-       help_en="Looks up open-source library docs. The other docs-search option.",
+       help_zh="查开源库文档用。文档检索能力的另一个选项。不填 key 时 context7-library / context7-docs 仍可匿名使用，限额较低；自动路由只在填了 key 时使用 Context7。",
+       help_en="Looks up open-source library docs. The other docs-search option. Without a key, context7-library and context7-docs still work anonymously at a lower rate limit; automatic routing uses Context7 only when a key is set.",
        provider="context7", capabilities=("docs_search",),
        key_url="https://context7.com/",
        docs_url="https://context7.com/docs"),

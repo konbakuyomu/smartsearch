@@ -32,7 +32,7 @@ Generated from current configuration metadata. Active keys appear below. Retired
 | `EXA_API_KEY` | One of the two options for docs search. | `secret` | Not set |
 | `EXA_BASE_URL` | Base URL for Exa. Keep the official default unless using a relay; omit /search. | `url` | `https://api.exa.ai` |
 | `EXA_TIMEOUT_SECONDS` | Maximum seconds to wait for one response from this service. A timeout returns an error or uses the configured fallback; normally leave the default. | `float` | `30` |
-| `CONTEXT7_API_KEY` | Looks up open-source library docs. The other docs-search option. | `secret` | Not set |
+| `CONTEXT7_API_KEY` | Looks up open-source library docs. The other docs-search option. Without a key, context7-library and context7-docs still work anonymously at a lower rate limit; automatic routing uses Context7 only when a key is set. | `secret` | Not set |
 | `CONTEXT7_BASE_URL` | Context7 base URL. Library-search and documentation paths are added automatically. | `url` | `https://context7.com` |
 | `CONTEXT7_TIMEOUT_SECONDS` | Maximum seconds to wait for one response from this service. A timeout returns an error or uses the configured fallback; normally leave the default. | `float` | `30` |
 | `ZHIPU_API_KEY` | Good at recent Chinese-language content. Optional; things run without it. | `secret` | Not set |

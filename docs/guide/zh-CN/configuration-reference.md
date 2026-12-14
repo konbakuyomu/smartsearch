@@ -32,7 +32,7 @@
 | `EXA_API_KEY` | 文档检索能力的两个选项之一。 | `secret` | 未设置 |
 | `EXA_BASE_URL` | Exa 服务的基础地址；默认使用官方服务。不要附加 /search。 | `url` | `https://api.exa.ai` |
 | `EXA_TIMEOUT_SECONDS` | 等待此服务单次响应的最长秒数；超时会返回错误或按当前策略兜底，通常保留默认值。 | `float` | `30` |
-| `CONTEXT7_API_KEY` | 查开源库文档用。文档检索能力的另一个选项。 | `secret` | 未设置 |
+| `CONTEXT7_API_KEY` | 查开源库文档用。文档检索能力的另一个选项。不填 key 时 context7-library / context7-docs 仍可匿名使用，限额较低；自动路由只在填了 key 时使用 Context7。 | `secret` | 未设置 |
 | `CONTEXT7_BASE_URL` | Context7 服务基础地址；程序会补全库搜索和文档接口路径。 | `url` | `https://context7.com` |
 | `CONTEXT7_TIMEOUT_SECONDS` | 等待此服务单次响应的最长秒数；超时会返回错误或按当前策略兜底，通常保留默认值。 | `float` | `30` |
 | `ZHIPU_API_KEY` | 国内时效内容搜得比较好。属于可选增强，不配也能跑。 | `secret` | 未设置 |

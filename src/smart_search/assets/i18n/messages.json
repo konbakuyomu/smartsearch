@@ -18390,5 +18390,13 @@
   "{0} A web_search_call completed, but the answer did not pass the source check. Inspect the answer and its citations.": [
     "{0} 已观察到完成的 web_search_call，但回答未通过来源检查。请核对回答及其引用。",
     "{0} A web_search_call completed, but the answer did not pass the source check. Inspect the answer and its citations."
+  ],
+  "{0} Context7 was called without an API key, which has a low rate limit. Set CONTEXT7_API_KEY for higher limits.": [
+    "{0} 本次未带 API key 匿名调用 Context7，匿名限额较低。设置 CONTEXT7_API_KEY 可获得更高限额。",
+    "{0} Context7 was called without an API key, which has a low rate limit. Set CONTEXT7_API_KEY for higher limits."
+  ],
+  "CONTEXT7_API_KEY is not set. Automatic routing skips Context7, but `context7-library` and `context7-docs` still work anonymously at a lower rate limit.": [
+    "CONTEXT7_API_KEY 未设置。自动路由不会使用 Context7，但 `context7-library` 和 `context7-docs` 仍可匿名使用，限额较低。",
+    "CONTEXT7_API_KEY is not set. Automatic routing skips Context7, but `context7-library` and `context7-docs` still work anonymously at a lower rate limit."
   ]
 }
