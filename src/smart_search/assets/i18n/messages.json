@@ -18398,5 +18398,29 @@
   "CONTEXT7_API_KEY is not set. Automatic routing skips Context7, but `context7-library` and `context7-docs` still work anonymously at a lower rate limit.": [
     "CONTEXT7_API_KEY 未设置。自动路由不会使用 Context7，但 `context7-library` 和 `context7-docs` 仍可匿名使用，限额较低。",
     "CONTEXT7_API_KEY is not set. Automatic routing skips Context7, but `context7-library` and `context7-docs` still work anonymously at a lower rate limit."
+  ],
+  "Gemini response is missing candidates.": [
+    "Gemini 响应缺少 candidates。",
+    "Gemini response is missing candidates."
+  ],
+  "Invalid Gemini grounding metadata.": [
+    "Gemini 的搜索来源元数据格式不正确。",
+    "Invalid Gemini grounding metadata."
+  ],
+  "Set a Gemini search key and a valid model ID.": [
+    "请设置 Gemini 搜索密钥和有效的模型 ID。",
+    "Set a Gemini search key and a valid model ID."
+  ],
+  "Use an HTTPS base URL for Gemini search.": [
+    "请使用 HTTPS 格式的 Gemini 搜索接口地址。",
+    "Use an HTTPS base URL for Gemini search."
+  ],
+  "Gemini returned no grounded web links.": [
+    "Gemini 未返回网络搜索来源链接。",
+    "Gemini returned no grounded web links."
+  ],
+  "Gemini returned grounded web links.": [
+    "Gemini 已返回网络搜索来源链接。",
+    "Gemini returned grounded web links."
   ]
 }

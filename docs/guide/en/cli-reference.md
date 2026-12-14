@@ -1155,8 +1155,8 @@ usage: smart-search providers test [-h] [--lang {auto,zh,en}]
 
 positional arguments:
   providers             Provider ids to check, e.g. exa zhipu. Known:
-                        anysearch, context7, deepseek, exa, firecrawl, jina,
-                        openai-compatible, sciverse, specstream, tavily,
+                        anysearch, context7, deepseek, exa, firecrawl, gemini,
+                        jina, openai-compatible, sciverse, specstream, tavily,
                         tinyfish, xai-responses, yuanbao, zhipu, zhipu-mcp,
                         zhipu-mcp-reader.
 

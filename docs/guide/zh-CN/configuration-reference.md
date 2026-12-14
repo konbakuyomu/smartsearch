@@ -65,6 +65,10 @@
 | `DEEPSEEK_API_KEY` | 与 DeepSeek 模型 API 共用 Key，一个 Key 支持网页搜索和抓取；按成功请求次数计费。测试会各发起一次真实请求。 | `secret` | 未设置 |
 | `DEEPSEEK_API_URL` | DeepSeek API 基础地址，程序会自动拼接 /v1/tools/search 和 /v1/tools/fetch；使用官方服务时保留默认值。 | `url` | `https://api.deepseek.com` |
 | `DEEPSEEK_TIMEOUT_SECONDS` | 等待此服务单次响应的最长秒数；超时会返回错误或按当前策略兜底，通常保留默认值。 | `float` | `60` |
+| `GEMINI_SEARCH_API_KEY` | 配置专用密钥和模型后才启用。测试会执行一次可能计费的 Google 搜索。 | `secret` | 未设置 |
+| `GEMINI_SEARCH_MODEL` | 填入支持 Google 搜索的 generateContent 模型 ID。 | `text` | 未设置 |
+| `GEMINI_SEARCH_API_URL` | 填写可信的 HTTPS 地址，包含版本路径，密钥会发送至此地址。 | `url` | `https://generativelanguage.googleapis.com/v1beta` |
+| `GEMINI_SEARCH_TIMEOUT_SECONDS` | 单次 Gemini 搜索的网络超时。 | `float` | `60` |
 | `SPECSTREAM_API_KEY` | 一个 Key 支持网页搜索和网页正文提取，实验性。测试会各发起一次真实请求。 | `secret` | 未设置 |
 | `SPECSTREAM_SEARCH_API_URL` | SpecStream 搜索接口地址，使用官方服务时保留默认值。 | `url` | `https://api.specstream.ai/v1/web-search` |
 | `SPECSTREAM_FETCH_API_URL` | SpecStream 网页提取接口地址，使用官方服务时保留默认值。 | `url` | `https://api.specstream.ai/v1/extract` |
@@ -85,6 +89,7 @@
 | `YUANBAO_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |
 | `DEEPSEEK_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |
 | `SPECSTREAM_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |
+| `GEMINI_SEARCH_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |
 | `JINA_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |
 | `ANYSEARCH_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |
 | `SCIVERSE_ENABLED` | 禁用后保留配置，不再发起请求。保存更改后生效。 | `bool` | `true` |

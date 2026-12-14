@@ -141,6 +141,14 @@ PROVIDER_DESCRIPTIONS: dict[str, dict[str, dict[str, str]]] = {
             "guidance_zh": "擅长读取已找到的公开网页；不适合发现新来源，也读不了 PDF、需登录的页面或内网地址。",
         },
     },
+    "gemini": {
+        "search": {
+            "en": "Returns web links from Gemini's Google Search grounding metadata.",
+            "zh": "返回 Gemini 通过 Google 搜索提供的网页来源链接。",
+            "guidance_en": "Best for finding public sources. Read the linked pages for evidence. No date or domain filters.",
+            "guidance_zh": "适合发现公开来源，不支持日期和域名过滤。引用前需读取原页。",
+        },
+    },
     "yuanbao": {
         "search": {
             "en": "Searches the web with Tencent Yuanbao Search, which adds Tencent's own content such as Tencent News, and returns titles, links, publish dates and summaries.",
