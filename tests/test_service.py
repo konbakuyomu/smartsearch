@@ -3663,3 +3663,49 @@ async def test_main_search_shares_its_deadline_with_the_xai_provider(monkeypatch
     assert seen["deadline"] is not None
     # The provider gets the whole remaining budget rather than a fixed 120s read.
     assert seen["read_timeout"] > 240.0
+
+
+@pytest.mark.asyncio
+async def test_diagnose_separates_connectivity_from_citation_only_web_answer(monkeypatch, tmp_path):
+    _reset_config(monkeypatch, tmp_path)
+    monkeypatch.setenv("OPENAI_COMPATIBLE_API_URL", "https://relay.example/v1")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_API_KEY", "diagnosis-private-key")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_API_MODE", "responses")
+    monkeypatch.setenv("OPENAI_COMPATIBLE_TOOLS", "web_search")
+
+    async def connected(*args, **kwargs):
+        return {"status": "ok", "message": "HTTP 200", "has_content": True}
+
+    async def models(*args):
+        return []
+
+    async def answer_with_url(self, query, **kwargs):
+        return "The current release is listed here: https://www.python.org/downloads/"
+
+    monkeypatch.setattr(service, "_test_openai_compatible_primary", connected)
+    monkeypatch.setattr(service, "_probe_openai_compatible_search_shape", connected)
+    monkeypatch.setattr(service, "fetch_available_models", models)
+    monkeypatch.setattr(service.OpenAICompatibleSearchProvider, "search", answer_with_url)
+    report = await service.diagnose_openai_compatible()
+    assert report["ok"] is True and report["web_search_capable"] is False
+    assert report["web_search_verified"] is False and report["web_search_source_count"] == 1
+    assert "OPENAI_COMPATIBLE_REQUIRE_WEB_SEARCH=true" in report["recommendation"]
+    assert "diagnosis-private-key" not in json.dumps(report)
+    from smart_search.i18n import use_language
+    with use_language("en"):
+        rendered = cli._format_diagnose_markdown(report)
+        assert "Completed web_search_call observed:" in rendered
+        assert "Web probe source count: 1" in rendered
+
+
+@pytest.mark.asyncio
+async def test_connection_probe_does_not_claim_to_have_searched(monkeypatch):
+    async def connected(*args, **kwargs):
+        return {"status": "ok", "message": "HTTP 200"}
+
+    monkeypatch.setattr(service, "_test_main_provider_connection", connected)
+    result = await service._safe_test_main_provider_connection({
+        "mode": "responses", "provider": "openai-compatible", "tools": ["web_search"],
+    })
+    assert result["status"] == "ok" and result["web_search_verified"] is None
+    assert "diagnose openai-compatible" in result["message"]

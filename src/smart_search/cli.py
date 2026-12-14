@@ -781,6 +781,12 @@ def _format_diagnose_markdown(data: dict[str, Any]) -> str:
         tr('Timeout: {0} seconds', _format_seconds(float(data.get('timeout_seconds', 0) or 0))),
         tr('Timeout policy: `{0}`', data.get('timeout_policy', 'remaining_budget')),
     ]
+    if "web_search_capable" in data:
+        lines.append(tr('Web search probe passed: {0}', _yes_no(data["web_search_capable"])))
+        if data.get("web_search_verified") is not None:
+            lines.append(tr('Completed web_search_call observed: {0}', _yes_no(data["web_search_verified"])))
+        if "web_search_source_count" in data:
+            lines.append(tr('Web probe source count: {0}', data["web_search_source_count"]))
     inventory = data.get("fallback_model_inventory") or {}
     if inventory:
         lines.append(tr('Fallback models: `') + ", ".join(str(item) for item in (inventory.get("fallback_models") or []) or ["-"]) + "`")

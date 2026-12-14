@@ -3119,21 +3119,32 @@ async def _probe_openai_compatible_web_search(
     provider = OpenAICompatibleSearchProvider(api_url, api_key, model, stream=stream, api_mode=api_mode, tools=tools,
                                               require_web_search=require_web_search)
     answer = ""
+    source_count = 0
+    observes_web_search = api_mode == "responses" and bool(tools)
     try:
         content = await asyncio.wait_for(provider.search("What is the latest stable Python release? Cite the source URL."), timeout_seconds)
         answer, sources = split_answer_and_sources(content or "")
+        source_count = len(sources) or len(extract_unique_urls(answer))
         problem = model_answer_problem(answer, sources)
         if problem:
             status, message = "warning", f"{problem[1]}（{problem[0]}）"
+        elif observes_web_search and not provider.last_web_search_verified:
+            status = "warning"
+            message = source_message('Found {0} source(s) but observed no completed web_search_call.', source_count)
         else:
-            status, message = "ok", f"返回 {len(sources) or len(extract_unique_urls(answer))} 个来源"
+            status, message = "ok", source_message('Found {0} source(s).', source_count)
     except asyncio.TimeoutError:
         status, message = "timeout", f"请求超时（{timeout_seconds:g} 秒）"
     except Exception as e:
-        status, message = "error", f"运行错误: {sanitize_provider_error_message(e)}"
-    return _diagnose_check_result(
+        status, message = "error", f"运行错误: {sanitize_provider_error_message(e, additional_secrets=(api_key,))}"
+    check = _diagnose_check_result(
         name=name, status=status, message=message, start=start, has_content=bool(answer.strip()), stream=stream,
     )
+    # Use the final transport's observation, including completed SSE events.
+    # A native-search API without a configured tool has no comparable signal.
+    check["web_search_verified"] = provider.last_web_search_verified if observes_web_search else None
+    check["source_count"] = source_count
+    return check
 
 
 async def diagnose_openai_compatible(timeout_seconds: float = 30.0) -> dict[str, Any]:
@@ -3260,6 +3271,8 @@ async def diagnose_openai_compatible(timeout_seconds: float = 30.0) -> dict[str,
                                                    **tool_kwargs)
     result["checks"].append(web)
     result["web_search_capable"] = web["status"] == "ok"
+    result["web_search_verified"] = web.get("web_search_verified")
+    result["web_search_source_count"] = web.get("source_count", 0)
 
     available_models: list[str] = []
     try:
@@ -3288,7 +3301,17 @@ async def diagnose_openai_compatible(timeout_seconds: float = 30.0) -> dict[str,
     ok, summary, recommendation = _openai_compatible_diagnosis(quick_check, no_stream, stream)
     # Under a rate limit the web probe fails for the same reason; its advice would mislead.
     rate_limited = not ok and _rate_limited(quick_check, no_stream, stream)
-    if web["status"] != "ok" and not rate_limited and tools:
+    if ok and not result["web_search_capable"]:
+        summary = source_message('Connectivity passed, but the web search probe did not pass.')
+    if not rate_limited and web.get("web_search_verified") is True and web["status"] != "ok":
+        recommendation = source_message(
+            '{0} A web_search_call completed, but the answer did not pass the source check. Inspect the answer and its citations.',
+            recommendation)
+    elif not rate_limited and web.get("web_search_verified") is False and web.get("source_count") and not require_web_search:
+        recommendation = source_message(
+            '{0} This probe returned links without a completed web_search_call. Check whether the provider forwards tool events. '
+            'Set OPENAI_COMPATIBLE_REQUIRE_WEB_SEARCH=true to require a completed call during search.', recommendation)
+    elif web["status"] != "ok" and not rate_limited and tools:
         recommendation = source_message('{0} 另外，联网搜索能力检查未通过：{1}。请求里已经带了 {2} 工具，可能是这个模型或中转站不支持 Responses 的联网工具；换一个支持的模型，或清空 OPENAI_COMPATIBLE_TOOLS 改用自带搜索的模型。', recommendation, web['message'], ", ".join(tools))
     elif web["status"] != "ok" and not rate_limited:
         recommendation = source_message('{0} 另外，联网搜索能力检查未通过：{1}。如果这个模型只能通过 Responses 的 web_search 工具联网（例如 OpenAI 官方的 gpt-6.1-sol），请设置 OPENAI_COMPATIBLE_API_MODE=responses 和 OPENAI_COMPATIBLE_TOOLS=web_search；中转站只认旧名时改用 web_search_preview。', recommendation, web['message'])
@@ -3450,6 +3473,13 @@ async def _safe_test_main_provider_connection(provider_config: dict[str, Any]) -
         result["sent"] = {"reasoning_effort": effort, "stream": stream, "tools": []}
         sent = ", ".join(([f"reasoning.effort={effort}"] if effort else []) + [f"stream={str(stream).lower()}", "tools=[]"])
         result["message"] = source_message('{0}（本次发送：{1}）', result["message"], sent)
+    if provider_config.get("tools"):
+        # The lightweight connection test deliberately makes no tool calls.
+        result["web_search_verified"] = None
+        if provider_config["provider"] == "openai-compatible" and result.get("status") == "ok":
+            result["message"] = source_message(
+                '{0} Connectivity only. To test web search, run `smart-search diagnose openai-compatible` (may incur charges).',
+                result["message"])
     return result
 
 
