@@ -1152,3 +1152,55 @@ async def test_synthesis_never_carries_search_tools_even_when_verification_is_re
     assert await provider.synthesize("q", []) == "From evidence."
     assert "tools" not in bodies[0] and "tool_choice" not in bodies[0]
     assert "web_search_verified" not in provider.last_transport_attempts[-1]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("scenario,stream", [
+    ("citations_only", False), ("completed_tool_item", False),
+    ("completed_event_only", True), ("failed_item_after_completed_event", True),
+])
+async def test_diagnose_requires_observed_tool_evidence_when_configured(monkeypatch, scenario, stream):
+    from smart_search import service
+
+    events, output, verified, _ = _WEB_SEARCH_SCENARIOS[scenario]
+
+    def respond(body):
+        terminal = {"status": "completed", "output": output}
+        if stream:
+            return httpx.Response(200, text=_sse([*events, {"type": "response.completed", "response": terminal}]))
+        return httpx.Response(200, json=terminal)
+
+    bodies = _relay(monkeypatch, respond)
+    result = await service._probe_openai_compatible_web_search(
+        "https://relay.example/v1", "dummy", "model", api_mode="responses", stream=stream,
+        timeout_seconds=3, tools=["web_search"],
+    )
+    assert result["web_search_verified"] is verified
+    assert result["source_count"] == 1
+    assert result["status"] == ("ok" if verified else "warning")
+    assert len(bodies) == 1 and "tool_choice" not in bodies[0]
+
+
+@pytest.mark.asyncio
+async def test_diagnose_a_completed_tool_without_sources_does_not_pass(monkeypatch):
+    from smart_search import service
+
+    output = [{"type": "web_search_call", "id": "ws", "status": "completed"},
+              {"type": "message", "content": [{"type": "output_text", "text": "An uncited answer."}]}]
+    _relay(monkeypatch, lambda body: httpx.Response(200, json={"status": "completed", "output": output}))
+    result = await service._probe_openai_compatible_web_search(
+        "https://relay.example/v1", "dummy", "model", api_mode="responses", stream=False,
+        timeout_seconds=3, tools=["web_search_preview"],
+    )
+    assert (result["status"], result["web_search_verified"], result["source_count"]) == ("warning", True, 0)
+
+
+@pytest.mark.asyncio
+async def test_diagnose_preserves_native_search_without_a_tool_signal(monkeypatch):
+    from smart_search import service
+
+    _relay(monkeypatch, lambda body: httpx.Response(200, json={"status": "completed", "output": [_CITED_ANSWER]}))
+    result = await service._probe_openai_compatible_web_search(
+        "https://relay.example/v1", "dummy", "model", api_mode="responses", stream=False, timeout_seconds=3,
+    )
+    assert (result["status"], result["web_search_verified"], result["source_count"]) == ("ok", None, 1)

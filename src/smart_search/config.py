@@ -35,7 +35,7 @@ class Config:
     _DEFAULT_INTENT_EMBEDDING_THRESHOLD = "0.74"
     _DEFAULT_INTENT_EMBEDDING_MARGIN = "0.05"
     _ALLOWED_XAI_TOOLS = {"web_search", "x_search"}
-    _ALLOWED_XAI_REASONING_EFFORTS = {"low", "medium", "high"}
+    _ALLOWED_XAI_REASONING_EFFORTS = {"none", "low", "medium", "high", "xhigh"}
     _ALLOWED_OPENAI_COMPATIBLE_API_MODES = {"chat-completions", "responses"}
     # Responses tools the OpenAI-compatible channel may attach to search(); empty sends none.
     _ALLOWED_OPENAI_COMPATIBLE_TOOLS = {"web_search", "web_search_preview"}

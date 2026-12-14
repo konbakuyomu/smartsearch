@@ -51,7 +51,7 @@ def test_xai_responses_search_payload_uses_responses_shape():
     assert "X" in payload["input"][0]["content"]
 
 
-@pytest.mark.parametrize("effort", ["low", "medium", "high"])
+@pytest.mark.parametrize("effort", ["none", "low", "medium", "high", "xhigh"])
 def test_xai_responses_payload_sends_optional_reasoning_effort(effort):
     provider = XAIResponsesSearchProvider("https://api.x.ai/v1", "test-key", reasoning_effort=effort)
 

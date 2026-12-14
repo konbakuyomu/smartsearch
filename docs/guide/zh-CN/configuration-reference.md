@@ -12,7 +12,7 @@
 | `XAI_API_URL` | 用官方地址就别动。走代理或中转时才改。 | `url` | `https://api.x.ai/v1` |
 | `XAI_MODEL` | 留空用默认模型。 | `text` | `grok-4-fast` |
 | `XAI_TOOLS` | 逗号分隔。可选 web_search 和 x_search。 | `web_search, x_search` | `web_search,x_search` |
-| `XAI_REASONING_EFFORT` | 允许值 low / medium / high；留空表示不发送 reasoning.effort。 | `text` | 未设置 |
+| `XAI_REASONING_EFFORT` | 允许值 none / low / medium / high / xhigh，取决于模型（例如 xhigh 需要 grok-4.6 及以上，none 只有 grok-4.3 等可关闭推理的模型支持）；留空表示不发送 reasoning.effort。 | `text` | 未设置 |
 | `XAI_STREAM` | 开启后普通搜索和深入搜索的 xAI 请求都用 stream=true；命令行 --stream / --no-stream 可单次覆盖。流式失败不会改用非流式重试。 | `bool` | `false` |
 | `OPENAI_COMPATIBLE_API_URL` | 任何兼容 OpenAI 协议的服务都行。要和下面的 key 一起填才算配好。 | `url` | 未设置 |
 | `OPENAI_COMPATIBLE_API_KEY` | 下面的链接是 OpenAI 官方的。用中转或第三方服务的话，key 去对应服务商那里拿。 | `secret` | 未设置 |
@@ -32,7 +32,7 @@
 | `EXA_API_KEY` | 文档检索能力的两个选项之一。 | `secret` | 未设置 |
 | `EXA_BASE_URL` | Exa 服务的基础地址；默认使用官方服务。不要附加 /search。 | `url` | `https://api.exa.ai` |
 | `EXA_TIMEOUT_SECONDS` | 等待此服务单次响应的最长秒数；超时会返回错误或按当前策略兜底，通常保留默认值。 | `float` | `30` |
-| `CONTEXT7_API_KEY` | 查开源库文档用。文档检索能力的另一个选项。 | `secret` | 未设置 |
+| `CONTEXT7_API_KEY` | 查开源库文档用。文档检索能力的另一个选项。不填 key 时 context7-library / context7-docs 仍可匿名使用，限额较低；自动路由只在填了 key 时使用 Context7。 | `secret` | 未设置 |
 | `CONTEXT7_BASE_URL` | Context7 服务基础地址；程序会补全库搜索和文档接口路径。 | `url` | `https://context7.com` |
 | `CONTEXT7_TIMEOUT_SECONDS` | 等待此服务单次响应的最长秒数；超时会返回错误或按当前策略兜底，通常保留默认值。 | `float` | `30` |
 | `ZHIPU_API_KEY` | 国内时效内容搜得比较好。属于可选增强，不配也能跑。 | `secret` | 未设置 |
