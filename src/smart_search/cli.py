@@ -2471,7 +2471,7 @@ async def _run_async_impl(args: argparse.Namespace) -> int:
         data = await service.route_calibrate(models=args.models)
         return _print_result("route-calibrate", data, args.format, args.output)
     if args.command == "fetch":
-        data = await service.fetch(args.url, timeout_seconds=args.timeout)
+        data = await service.fetch(args.url, timeout_seconds=args.timeout, local_pdf=args.local_pdf)
         return _print_result("fetch", data, args.format, args.output)
     if args.command == "map":
         data = await service.map_site(
@@ -3069,6 +3069,10 @@ def build_parser() -> argparse.ArgumentParser:
         default=None,
         metavar="SECONDS",
         help="Total fetch budget in seconds; overrides SMART_SEARCH_TIMEOUT_SECONDS.",
+    )
+    fetch_parser.add_argument(
+        "--local-pdf", action="store_true",
+        help="Try Poppler on supplied paper PDF links. Contacts supported origins directly. Cloud fallback may incur charges.",
     )
     _add_format_args(fetch_parser)
 

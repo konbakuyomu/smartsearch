@@ -179,7 +179,8 @@
 
 ```text
 用法：smart-search fetch [-h] [--lang {auto,zh,en}] [--timeout SECONDS]
-                      [--format {json,markdown,content}] [--output OUTPUT]
+                      [--local-pdf] [--format {json,markdown,content}]
+                      [--output OUTPUT]
                       url
 
 位置参数:
@@ -189,11 +190,12 @@
   -h, --help            显示此帮助并退出
   --lang {auto,zh,en}   本次调用的界面语言，不改变已保存的偏好。
   --timeout SECONDS     抓取总时间预算，单位秒；覆盖 SMART_SEARCH_TIMEOUT_SECONDS。
+  --local-pdf           用 Poppler 尝试提取所给论文 PDF 的文字层。将直接访问受支持的原站，回退到云端时可能计费。
   --format {json,markdown,content}
   --output OUTPUT       将渲染后的输出写入文件。
 ```
 
-解析器默认值：`--format` = `json`; `--output` = ``.
+解析器默认值：`--local-pdf` = `False`; `--format` = `json`; `--output` = ``.
 
 ## `smart-search map`
 

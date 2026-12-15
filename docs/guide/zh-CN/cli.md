@@ -90,7 +90,22 @@ smart-search route "请核验这个链接里的说法 https://example.com/source
 
 ```powershell
 smart-search fetch "https://example.com/source" --format markdown --output evidence.md
+smart-search fetch "https://arxiv.org/pdf/1706.03762" --local-pdf
 ```
+
+**按次读取论文 PDF 的文字层**
+
+如果只需要核对论文中的一段话，可以在这次 `fetch` 加上 `--local-pdf`。它默认关闭，不改变 `search` 或 `research`。先确认 PATH 中能找到 Poppler 的 `pdfinfo` 和 `pdftotext`。Smart Search 不会安装它们。
+
+| 想确认的事 | 查看 JSON 结果 |
+|---|---|
+| 哪一路给出了正文？ | `provider` 为 `local-pdf` 表示本机读取成功，`pdf.pages` 是页数，`pdf.text_only` 为 `true`。正文含 `<!-- PDF 2/10 -->` 这样的页标记。 |
+| 为什么又调用了云端？ | 查看 `provider_attempts`。本机尝试未取得可用正文时，`pdf_reason` 会标明 `missing_tool`、`download_failed`、`unusable_pdf` 或 `local_timeout`。随后按原有顺序尝试已配置的云端读取器，可能计费。 |
+| 为什么没有本机尝试？ | 本机步骤只接受部分 HTTPS 论文直链，如 `arxiv.org/pdf/1706.03762`、`proceedings.mlr.press/v70/guo17a/guo17a.pdf` 和 `aclanthology.org/N19-1423.pdf`。摘要页、带查询参数或片段的链接及其他站点直接沿用原抓取流程。 |
+
+**网络与费用。** 本机步骤会直接访问原站，原站可见你的网络出口地址。请求验证 TLS，不使用环境变量中的代理，不跟随重定向。请只对可信论文使用这个选项，并保持 Poppler 更新。如果不能接受云端回退或向原站直连，请勿依赖此选项来限制网络访问。
+
+**完整性与时限。** 本机只提取文字层，不做 OCR。若页数不符、某页文字过少或明显损坏，将放弃整份本机结果。即使每页都有文字，也请在原文中核对公式、图表和多栏顺序。下载上限为 24 MiB、200 页，每个工具最多输出 4 MiB。本机步骤最多使用 12 秒和剩余抓取时间三分之一中的较小值，临时文件在读取结束时清理。
 
 5. 生成 Deep Research 计划：
 

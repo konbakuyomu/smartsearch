@@ -204,7 +204,8 @@ Aliases: `f`
 
 ```text
 usage: smart-search fetch [-h] [--lang {auto,zh,en}] [--timeout SECONDS]
-                          [--format {json,markdown,content}] [--output OUTPUT]
+                          [--local-pdf] [--format {json,markdown,content}]
+                          [--output OUTPUT]
                           url
 
 positional arguments:
@@ -216,11 +217,14 @@ options:
                         saved preference.
   --timeout SECONDS     Total fetch budget in seconds; overrides
                         SMART_SEARCH_TIMEOUT_SECONDS.
+  --local-pdf           Try Poppler on supplied paper PDF links. Contacts
+                        supported origins directly. Cloud fallback may incur
+                        charges.
   --format {json,markdown,content}
   --output OUTPUT       Write rendered output to a file.
 ```
 
-Parser defaults: `--format` = `json`; `--output` = ``.
+Parser defaults: `--local-pdf` = `False`; `--format` = `json`; `--output` = ``.
 
 ## `smart-search map`
 

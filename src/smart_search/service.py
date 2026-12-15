@@ -15,6 +15,7 @@ import httpx
 from . import jev_search
 from .config import config
 from . import activity
+from . import local_pdf as pdf_reader
 from .jev import JevClient, noul
 from .intent_router import (
     CURRENT_INTENT_KEYWORDS as ROUTER_CURRENT_INTENT_KEYWORDS,
@@ -1835,6 +1836,39 @@ async def get_available_models_cached(api_url: str, api_key: str) -> list[str]:
     return models
 
 
+async def _try_paper_pdf(url: str, attempts: list[dict], deadline: float | None) -> dict | None:
+    # Reserve most of the shared deadline for the normal readers on a miss.
+    limit = pdf_reader.MAX_SECONDS
+    if deadline is not None:
+        limit = min(limit, (deadline - time.monotonic()) / 3)
+    if limit <= _CLOCK_RESOLUTION:
+        return None
+    start = time.time()
+    provider = pdf_reader.PROVIDER
+    activity.progress("web_fetch", provider)
+    try:
+        content, count = await asyncio.wait_for(pdf_reader.read(url), limit)
+    except asyncio.CancelledError:
+        attempts.append(_attempt("web_fetch", provider, "cancelled", start, error_type="cancelled"))
+        raise
+    except (asyncio.TimeoutError, httpx.TimeoutException):
+        reason = "local_timeout"
+    except FileNotFoundError:
+        reason = "missing_tool"
+    except (httpx.HTTPError, httpx.InvalidURL):
+        reason = "download_failed"
+    except (ValueError, OSError, NotImplementedError):
+        reason = "unusable_pdf"
+    else:
+        pdf = {"pages": count, "text_only": True}
+        attempts.append(_attempt("web_fetch", provider, "ok", start, result_count=1, extra={"pdf": pdf}))
+        return {"ok": True, "url": url, "provider": provider, "content": content, "pdf": pdf}
+
+    # A local miss is neither a provider health failure nor a global timeout.
+    attempts.append(_attempt("web_fetch", provider, "empty", start, extra={"pdf_reason": reason}))
+    return None
+
+
 async def _run_web_fetch_fallback(
     url: str,
     fallback: str = "auto",
@@ -1844,10 +1878,20 @@ async def _run_web_fetch_fallback(
     allowed_providers: set[str] | None = None,
     attempts: list[dict] | None = None,
     claimed: set[str] | None = None,
+    local_pdf: bool = False,
 ) -> tuple[dict[str, Any] | None, list[dict]]:
     # `claimed` holds the readers already used, or in flight, for this URL in
     # the same research run; they are skipped and each new call is added.
     attempts = [] if attempts is None else attempts
+    if (local_pdf and pdf_reader.supports(url)
+            and (allowed_providers is None or pdf_reader.PROVIDER in allowed_providers)
+            and (claimed is None or pdf_reader.PROVIDER not in claimed)):
+        if claimed is not None:
+            claimed.add(pdf_reader.PROVIDER)
+        result = await _try_paper_pdf(url, attempts, deadline)
+        if result or fallback == "off" or allowed_providers == {pdf_reader.PROVIDER}:
+            return result, attempts
+
     providers = []
     if _provider_configured("tavily"):
         providers.append("tavily")
@@ -2379,14 +2423,14 @@ async def route_calibrate(models: str = "") -> dict[str, Any]:
     }
 
 
-async def fetch(url: str, timeout_seconds: float | None = None) -> dict[str, Any]:
+async def fetch(url: str, timeout_seconds: float | None = None, *, local_pdf: bool = False) -> dict[str, Any]:
     start = time.time()
     try:
         effective = _resolve_search_timeout(timeout_seconds)
         budget = SearchBudget(effective)
     except ValueError as exc:
         return {"ok": False, "url": url, "error_type": "parameter_error", "error": str(exc), "elapsed_ms": _elapsed_ms(start)}
-    fetch_result, attempts = await _run_web_fetch_fallback(url, deadline=budget.deadline)
+    fetch_result, attempts = await _run_web_fetch_fallback(url, deadline=budget.deadline, local_pdf=local_pdf)
     if fetch_result:
         return {
             **fetch_result,

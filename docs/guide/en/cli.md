@@ -97,7 +97,22 @@ smart-search route "请核验这个链接里的说法 https://example.com/source
 
 ```powershell
 smart-search fetch "https://example.com/source" --format markdown --output evidence.md
+smart-search fetch "https://arxiv.org/pdf/1706.03762" --local-pdf
 ```
+
+**Reading a paper’s text layer for one request**
+
+When you only need to check a passage, add `--local-pdf` to that `fetch` call. It is off by default and leaves `search` and `research` unchanged. Make sure Poppler’s `pdfinfo` and `pdftotext` are on PATH. Smart Search does not install them.
+
+| Question | What to check in JSON |
+|---|---|
+| Which reader supplied the text? | A successful local read sets `provider` to `local-pdf`, reports the page count in `pdf.pages` and sets `pdf.text_only` to `true`. Look for markers such as `<!-- PDF 2/10 -->` in the text. |
+| Why did a cloud reader run? | Look in `provider_attempts`. An unsuccessful local read records `missing_tool`, `download_failed`, `unusable_pdf` or `local_timeout` in `pdf_reason`. Configured cloud readers can then run in their usual order and incur charges. |
+| Why is there no local attempt? | Only certain HTTPS paper links qualify, such as `arxiv.org/pdf/1706.03762`, `proceedings.mlr.press/v70/guo17a/guo17a.pdf` and `aclanthology.org/N19-1423.pdf`. Abstract pages, links with queries or fragments and other sites go straight to the usual fetch path. |
+
+**Network and cost.** The local step contacts the origin directly, exposing your network address. It verifies TLS, ignores environment proxies and rejects redirects. Use trusted papers and an up-to-date Poppler. Do not rely on this option to prevent network access or cloud charges.
+
+**Completeness and limits.** The local step reads the text layer without OCR. A page-count mismatch, a sparse page or visibly damaged text discards the entire local result. Check formulas, figures, tables and column order against the original even if every page contains text. Limits are 24 MiB per download, 200 pages and 4 MiB of output per tool. The local step gets at most 12 seconds or one third of the remaining fetch time, whichever is shorter. Temporary files are cleaned up after reading.
 
 6. Plan Deep Research:
 
