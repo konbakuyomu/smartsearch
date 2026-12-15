@@ -13,9 +13,9 @@ from urllib.parse import urlparse
 import httpx
 
 from . import jev_search
-from . import local_pdf as pdf_reader
 from .config import config
 from . import activity
+from . import local_pdf as pdf_reader
 from .jev import JevClient, noul
 from .intent_router import (
     CURRENT_INTENT_KEYWORDS as ROUTER_CURRENT_INTENT_KEYWORDS,
