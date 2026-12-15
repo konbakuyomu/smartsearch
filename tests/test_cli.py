@@ -394,7 +394,7 @@ def test_search_content_format_outputs_content_only(monkeypatch, capsys):
 
 
 def test_fetch_content_format_matches_markdown_body(monkeypatch, capsys):
-    async def fake_fetch(url, timeout_seconds=None):
+    async def fake_fetch(url, timeout_seconds=None, *, local_pdf=False):
         return {"ok": True, "url": url, "content": "# 中文页面"}
 
     monkeypatch.setattr(cli.service, "fetch", fake_fetch)
@@ -607,7 +607,7 @@ def test_search_alias_uses_canonical_command(monkeypatch, capsys):
 
 
 def test_fetch_alias_uses_canonical_command(monkeypatch, capsys):
-    async def fake_fetch(url, timeout_seconds=None):
+    async def fake_fetch(url, timeout_seconds=None, *, local_pdf=False):
         return {"ok": True, "url": url, "content": "Page"}
 
     monkeypatch.setattr(cli.service, "fetch", fake_fetch)
@@ -1061,7 +1061,7 @@ def test_config_error_exit_code(monkeypatch, capsys):
 
 
 def test_network_error_exit_code(monkeypatch, capsys):
-    async def fake_fetch(url, timeout_seconds=None):
+    async def fake_fetch(url, timeout_seconds=None, *, local_pdf=False):
         return {"ok": False, "error_type": "network_error", "error": "upstream timeout", "url": url}
 
     monkeypatch.setattr(cli.service, "fetch", fake_fetch)

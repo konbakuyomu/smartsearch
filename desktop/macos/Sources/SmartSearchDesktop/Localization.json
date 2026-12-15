@@ -7623,6 +7623,10 @@
     "这一条命令的总时间上限（秒），会覆盖全局设置。",
     "Total time limit for this command in seconds; overrides the global setting."
   ],
+  "Try Poppler on supplied paper PDF links. Contacts supported origins directly. Cloud fallback may incur charges.": [
+    "用 Poppler 尝试提取所给论文 PDF 的文字层。将直接访问受支持的原站，回退到云端时可能计费。",
+    "Try Poppler on supplied paper PDF links. Contacts supported origins directly. Cloud fallback may incur charges."
+  ],
   "Try it": [
     "试跑一条",
     "Try it"
@@ -16250,6 +16254,10 @@
   "known public URL": [
     "指定公开网页",
     "known public URLs"
+  ],
+  "PDF text layer only. Check figures, formulas and tables in the original.": [
+    "仅提取 PDF 文字层。请在原文中核对图形、公式和表格。",
+    "PDF text layer only. Check figures, formulas and tables in the original."
   ],
   "PDF": [
     "PDF 文档",
