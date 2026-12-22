@@ -113,6 +113,14 @@ PROVIDER_DESCRIPTIONS: dict[str, dict[str, dict[str, str]]] = {
             "guidance_zh": "擅长读取已找到的页面；没有 URL 时不适合用于发现新页面。",
         },
     },
+    "searchapi": {
+        "search": {
+            "en": "Searches Google through SearchApi and returns the titles, links and snippets of the organic results.",
+            "zh": "通过 SearchApi 检索 Google，返回自然结果的标题、链接和摘要。",
+            "guidance_en": "Best for broad web source discovery; snippets are not full page text, so read key pages before citing them. This action passes only the query, so it cannot restrict sites, dates or region, and it returns at most 10 results. A link Google serves as a google.com redirect stays one when it cannot be resolved.",
+            "guidance_zh": "擅长广泛发现网页来源；摘要不是网页全文，引用关键结论前应读取原页。此操作只传入查询词，不能限定网站、时间或地区，每次最多返回 10 条。Google 给出的 google.com 跳转链接无法还原时会原样保留。",
+        },
+    },
     "tinyfish": {
         "search": {
             "en": "Finds web URLs and snippets through TinyFish Search.",

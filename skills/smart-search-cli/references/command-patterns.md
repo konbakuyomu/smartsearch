@@ -103,6 +103,7 @@ smart-search config set TINYFISH_FETCH_API_URL "https://api.fetch.tinyfish.ai" -
 smart-search config set DEEPSEEK_API_KEY "key" --format json
 smart-search config set DEEPSEEK_API_URL "https://api.deepseek.com" --format json
 smart-search config set SPECSTREAM_API_KEY "key" --format json
+smart-search config set SEARCHAPI_API_KEY "key" --format json
 smart-search config set YUANBAO_SECRET_ID "id" --format json
 smart-search config set YUANBAO_SECRET_KEY "key" --format json
 smart-search model current --format json
