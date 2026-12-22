@@ -69,6 +69,10 @@ Generated from current configuration metadata. Active keys appear below. Retired
 | `SPECSTREAM_SEARCH_API_URL` | SpecStream search endpoint URL. Keep the default for the official service. | `url` | `https://api.specstream.ai/v1/web-search` |
 | `SPECSTREAM_FETCH_API_URL` | SpecStream extract endpoint URL. Keep the default for the official service. | `url` | `https://api.specstream.ai/v1/extract` |
 | `SPECSTREAM_TIMEOUT_SECONDS` | Maximum seconds to wait for one response from this service. A timeout returns an error or uses the configured fallback; normally leave the default. | `float` | `30` |
+| `SEARCHAPI_API_KEY` | Enables web search (Google organic results). Experimental. Testing makes one real search. | `secret` | Not set |
+| `SEARCHAPI_API_URL` | SearchApi search endpoint URL. Keep the default for the official service. | `url` | `https://www.searchapi.io/api/v1/search` |
+| `SEARCHAPI_TIMEOUT_SECONDS` | Maximum seconds to wait for one response from this service. A timeout returns an error or uses the configured fallback; normally leave the default. | `float` | `30` |
+| `SEARCHAPI_RESOLVE_LINKS` | Google serves some result links as google.com/goto redirects. On, extra Google Resolve calls swap them for the publisher URLs, adding up to one timeout (at most 60 seconds) to a search; links that do not resolve keep the redirect. Off, the redirects are returned as they are. | `bool` | `true` |
 | `ANYSEARCH_API_KEY` | Vertical-domain search. Experimental. | `secret` | Not set |
 | `ANYSEARCH_API_URL` | Full AnySearch MCP endpoint including /mcp, not the website home page. | `url` | `https://api.anysearch.com/mcp` |
 | `ANYSEARCH_TIMEOUT_SECONDS` | Maximum seconds to wait for one response from this service. A timeout returns an error or uses the configured fallback; normally leave the default. | `float` | `30` |
@@ -85,6 +89,7 @@ Generated from current configuration metadata. Active keys appear below. Retired
 | `YUANBAO_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `DEEPSEEK_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `SPECSTREAM_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
+| `SEARCHAPI_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `JINA_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `ANYSEARCH_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |
 | `SCIVERSE_ENABLED` | Disabling keeps the configuration and stops requests. Takes effect after saving changes. | `bool` | `true` |

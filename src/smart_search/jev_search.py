@@ -295,6 +295,8 @@ class ChannelExecutor:
             results = await svc.call_firecrawl_search(query, self.count) or []
         elif provider == "specstream":
             results = await svc.call_specstream_search(query, self.count) or []
+        elif provider == "searchapi":
+            results = await svc.call_searchapi_search(query, self.count) or []
         elif provider == "tinyfish":
             results = await svc.call_tinyfish_search(query, self.count) or []
         elif provider == "deepseek":

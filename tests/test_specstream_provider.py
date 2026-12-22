@@ -376,7 +376,8 @@ def test_profile_is_experimental():
 
 def _configure_every_web_provider(monkeypatch):
     for key in ("ZHIPU_API_KEY", "ZHIPU_MCP_API_KEY", "TAVILY_API_KEY", "JINA_API_KEY", "FIRECRAWL_API_KEY",
-                "TINYFISH_API_KEY", "DEEPSEEK_API_KEY", "YUANBAO_SECRET_ID", "YUANBAO_SECRET_KEY", "SPECSTREAM_API_KEY"):
+                "TINYFISH_API_KEY", "DEEPSEEK_API_KEY", "YUANBAO_SECRET_ID", "YUANBAO_SECRET_KEY", "SPECSTREAM_API_KEY",
+                "SEARCHAPI_API_KEY"):
         monkeypatch.setenv(key, "synthetic-key")
 
 
@@ -385,7 +386,9 @@ def test_declared_and_actual_web_search_order_agree_and_end_with_specstream(monk
     status = service.get_capability_status()
     chain = status["web_search"]["fallback_chain"]
 
-    assert chain[-1] == "specstream"
+    # SearchApi, added later under the same rule, follows SpecStream.
+    assert chain[-2:] == ["specstream", "searchapi"]
+    assert status["web_fetch"]["fallback_chain"][-1] == "specstream"
     assert status["web_search"]["configured"] == chain
     assert status["web_fetch"]["configured"] == status["web_fetch"]["fallback_chain"]
     # Local rule routing stable-sorts candidates by PROVIDER_PROFILES insertion order.

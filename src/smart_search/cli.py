@@ -647,6 +647,7 @@ def _format_doctor_markdown(data: dict[str, Any]) -> str:
         ("deepseek", data.get("deepseek_connection_test") or {}),
         ("yuanbao", data.get("yuanbao_connection_test") or {}),
         ("specstream", data.get("specstream_connection_test") or {}),
+        ("searchapi", data.get("searchapi_connection_test") or {}),
         ("zhipu", data.get("zhipu_connection_test") or {}),
         ("zhipu-mcp", data.get("zhipu_mcp_connection_test") or {}),
         ("context7", data.get("context7_connection_test") or {}),
@@ -1517,6 +1518,7 @@ def _display_provider(provider: str, lang: str) -> str:
         "yuanbao": _t(lang, "元宝搜索", "Yuanbao Search"),
         "deepseek": "DeepSeek",
         "specstream": "SpecStream",
+        "searchapi": "SearchApi",
         "anysearch": "AnySearch",
         "sciverse": "Sciverse",
     }
@@ -2413,6 +2415,10 @@ def _run_advanced_setup_prompts(values: dict[str, str], current: dict[str, str],
         ("SPECSTREAM_SEARCH_API_URL", "SpecStream search API URL", True),
         ("SPECSTREAM_FETCH_API_URL", "SpecStream fetch API URL", True),
         ("SPECSTREAM_TIMEOUT_SECONDS", "SpecStream timeout seconds", True),
+        ("SEARCHAPI_API_KEY", "SearchApi API key (experimental)", True),
+        ("SEARCHAPI_API_URL", "SearchApi API URL", True),
+        ("SEARCHAPI_TIMEOUT_SECONDS", "SearchApi timeout seconds", True),
+        ("SEARCHAPI_RESOLVE_LINKS", "SearchApi resolve redirect links (true/false)", True),
         ("ANYSEARCH_API_URL", "AnySearch MCP API URL", True),
         ("ANYSEARCH_API_KEY", "AnySearch API key", True),
         ("ANYSEARCH_TIMEOUT_SECONDS", "AnySearch timeout seconds", True),
@@ -2437,7 +2443,7 @@ def _run_advanced_setup_prompts(values: dict[str, str], current: dict[str, str],
         elif key == "SCIVERSE_API_URL":
             value = _normalize_custom_base_url(value)
         elif key in {"TINYFISH_SEARCH_API_URL", "TINYFISH_FETCH_API_URL", "DEEPSEEK_API_URL", "YUANBAO_API_URL",
-                     "SPECSTREAM_SEARCH_API_URL", "SPECSTREAM_FETCH_API_URL"}:
+                     "SPECSTREAM_SEARCH_API_URL", "SPECSTREAM_FETCH_API_URL", "SEARCHAPI_API_URL"}:
             value = _normalize_custom_base_url(value)
         values[key] = value
 
@@ -2978,6 +2984,7 @@ def _run_regression() -> int:
         "tests/test_tinyfish_provider.py",
         "tests/test_tinyfish_service.py",
         "tests/test_specstream_provider.py",
+        "tests/test_searchapi_provider.py",
         "tests/test_yuanbao_provider.py",
         "tests/test_yuanbao_service.py",
         "tests/test_deepseek_provider.py",

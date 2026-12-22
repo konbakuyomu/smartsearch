@@ -65,6 +65,7 @@ class Config:
         "yuanbao": "YUANBAO_ENABLED",
         "deepseek": "DEEPSEEK_ENABLED",
         "specstream": "SPECSTREAM_ENABLED",
+        "searchapi": "SEARCHAPI_ENABLED",
         "jina": "JINA_ENABLED",
         "anysearch": "ANYSEARCH_ENABLED",
         "sciverse": "SCIVERSE_ENABLED",
@@ -143,6 +144,10 @@ class Config:
         "SPECSTREAM_SEARCH_API_URL",
         "SPECSTREAM_FETCH_API_URL",
         "SPECSTREAM_TIMEOUT_SECONDS",
+        "SEARCHAPI_API_KEY",
+        "SEARCHAPI_API_URL",
+        "SEARCHAPI_TIMEOUT_SECONDS",
+        "SEARCHAPI_RESOLVE_LINKS",
         "ANYSEARCH_API_KEY",
         "ANYSEARCH_API_URL",
         "ANYSEARCH_TIMEOUT_SECONDS",
@@ -814,7 +819,7 @@ class Config:
             validate_jev_value(key, value)
             return
         if key in {"SMART_SEARCH_TIMEOUT_SECONDS", "TINYFISH_TIMEOUT_SECONDS", "YUANBAO_TIMEOUT_SECONDS", "DEEPSEEK_TIMEOUT_SECONDS",
-                   "SPECSTREAM_TIMEOUT_SECONDS"}:
+                   "SPECSTREAM_TIMEOUT_SECONDS", "SEARCHAPI_TIMEOUT_SECONDS"}:
             self._parse_positive_float_value(key, value)
             return
         if key == "SMART_SEARCH_PROVIDER_COOLDOWN_SECONDS":
@@ -843,6 +848,7 @@ class Config:
             "XAI_REASONING_EFFORT": self._ALLOWED_XAI_REASONING_EFFORTS,
             "XAI_STREAM": {"true", "false", "1", "0", "yes", "no"},
             "OPENAI_COMPATIBLE_REQUIRE_WEB_SEARCH": self._BOOL_VALUES,
+            "SEARCHAPI_RESOLVE_LINKS": self._BOOL_VALUES,
             "SMART_SEARCH_VALIDATION_LEVEL": self._ALLOWED_VALIDATION_LEVELS,
             "SMART_SEARCH_FALLBACK_MODE": self._ALLOWED_FALLBACK_MODES,
             "SMART_SEARCH_MINIMUM_PROFILE": self._ALLOWED_MINIMUM_PROFILES,
@@ -1079,6 +1085,29 @@ class Config:
             "SPECSTREAM_TIMEOUT_SECONDS",
             self._get_config_value("SPECSTREAM_TIMEOUT_SECONDS", "30") or "30",
         )
+
+    @property
+    def searchapi_api_key(self) -> str | None:
+        return self._get_config_value("SEARCHAPI_API_KEY")
+
+    @property
+    def searchapi_api_url(self) -> str:
+        return (
+            self._get_config_value("SEARCHAPI_API_URL", "https://www.searchapi.io/api/v1/search")
+            or "https://www.searchapi.io/api/v1/search"
+        )
+
+    @property
+    def searchapi_timeout(self) -> float:
+        return self._parse_positive_float_value(
+            "SEARCHAPI_TIMEOUT_SECONDS",
+            self._get_config_value("SEARCHAPI_TIMEOUT_SECONDS", "30") or "30",
+        )
+
+    @property
+    def searchapi_resolve_links(self) -> bool:
+        value = self._get_config_value("SEARCHAPI_RESOLVE_LINKS", "true") or "true"
+        return value.strip().lower() in {"true", "1", "yes", "on"}
 
     @property
     def tinyfish_api_key(self) -> str | None:
@@ -1442,6 +1471,10 @@ class Config:
             "SPECSTREAM_FETCH_API_URL": self.specstream_fetch_api_url,
             "SPECSTREAM_API_KEY": self._mask_api_key(self.specstream_api_key) if self.specstream_api_key else tr('未配置'),
             "SPECSTREAM_TIMEOUT_SECONDS": self.specstream_timeout,
+            "SEARCHAPI_API_URL": self.searchapi_api_url,
+            "SEARCHAPI_API_KEY": self._mask_api_key(self.searchapi_api_key) if self.searchapi_api_key else tr('未配置'),
+            "SEARCHAPI_TIMEOUT_SECONDS": self.searchapi_timeout,
+            "SEARCHAPI_RESOLVE_LINKS": self.searchapi_resolve_links,
             "ANYSEARCH_API_URL": self.anysearch_api_url,
             "ANYSEARCH_API_KEY": self._mask_api_key(self.anysearch_api_key) if self.anysearch_api_key else tr('未配置'),
             "ANYSEARCH_TIMEOUT_SECONDS": self.anysearch_timeout,

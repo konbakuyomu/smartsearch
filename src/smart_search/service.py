@@ -40,6 +40,7 @@ from .providers.openai_compatible import (
     openai_compatible_endpoint,
 )
 from .providers.sciverse import SciverseProvider
+from .providers.searchapi import SearchApiSearchProvider
 from .providers.specstream import SpecStreamFetchProvider, SpecStreamSearchProvider
 from .providers.tinyfish import TinyFishFetchProvider, TinyFishSearchProvider
 from .providers.xai_responses import XAIResponsesSearchProvider
@@ -180,7 +181,7 @@ RESEARCH_JS_HEAVY_KEYWORDS = {
 RESEARCH_PDF_KEYWORDS = {"pdf", "arxiv", "论文", "paper", ".pdf"}
 RESEARCH_PROFILE_ORDER = {
     "main_search": ["xai-responses", "openai-compatible"],
-    "web_search": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"],
+    "web_search": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream", "searchapi"],
     "docs_search": ["context7", "exa"],
     "web_fetch": ["tavily", "jina", "zhipu-mcp-reader", "firecrawl", "tinyfish", "deepseek", "specstream"],
     "vertical_search": ["anysearch"],
@@ -293,6 +294,16 @@ PROVIDER_PROFILES: dict[str, dict[str, Any]] = {
         "minimum_profile_role": "",
         "quality_filters": ["non-empty normalized result", "non-empty extracted content", "challenge page rejection"],
         "route_reasons": ["broad source discovery", "known URL extraction"],
+        "experimental": True,
+    },
+    # After SpecStream for the same reason; search only. Experimental until
+    # maintainers verify it against the live API.
+    "searchapi": {
+        "capability": "web_search",
+        "fallback_group": "web_search",
+        "minimum_profile_role": "",
+        "quality_filters": ["non-empty normalized result"],
+        "route_reasons": ["broad source discovery", "Google organic results"],
         "experimental": True,
     },
     "anysearch": {
@@ -558,6 +569,7 @@ PROVIDER_CREDENTIAL_SOURCES: dict[str, Any] = {
     "tavily": lambda: (config.tavily_api_key, config.tavily_api_url),
     "firecrawl": lambda: (config.firecrawl_api_key, config.firecrawl_api_url),
     "specstream": lambda: (config.specstream_api_key, config.specstream_search_api_url, config.specstream_fetch_api_url),
+    "searchapi": lambda: (config.searchapi_api_key, config.searchapi_api_url),
     "tinyfish": lambda: (config.tinyfish_api_key, config.tinyfish_search_api_url, config.tinyfish_fetch_api_url),
     "yuanbao": lambda: (config.yuanbao_secret_id, config.yuanbao_secret_key, config.yuanbao_api_url),
     "deepseek": lambda: (config.deepseek_api_key, config.deepseek_api_url),
@@ -1018,6 +1030,8 @@ def _provider_configured(provider: str) -> bool:
         return bool(config.firecrawl_api_key)
     if provider == "specstream":
         return bool(config.specstream_api_key)
+    if provider == "searchapi":
+        return bool(config.searchapi_api_key)
     if provider == "tinyfish":
         return bool(config.tinyfish_api_key)
     if provider == "yuanbao":
@@ -1554,10 +1568,11 @@ def get_capability_status() -> dict[str, Any]:
                     ("deepseek", _provider_configured("deepseek")),
                     ("yuanbao", _provider_configured("yuanbao")),
                     ("specstream", _provider_configured("specstream")),
+                    ("searchapi", _provider_configured("searchapi")),
                 ]
                 if enabled
             ],
-            "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"],
+            "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream", "searchapi"],
         },
         "docs_search": {
             "configured": [
@@ -2149,6 +2164,44 @@ async def call_specstream_search(query: str, max_results: int = 6) -> list[dict]
     results = data.get("results")
     if not isinstance(results, list):
         raise ProviderCallError("parse_error", source_message("SpecStream search payload is missing results"))
+    return [item for item in results if isinstance(item, dict)]
+
+
+def _searchapi_search_provider() -> SearchApiSearchProvider:
+    return SearchApiSearchProvider(
+        config.searchapi_api_url, config.searchapi_api_key or "", config.searchapi_timeout,
+        verify=config.ssl_verify_enabled, resolve_links=config.searchapi_resolve_links,
+    )
+
+
+def _searchapi_probe_provider() -> SearchApiSearchProvider:
+    # The probe checks the key and the search endpoint; resolving links would only slow it down.
+    return SearchApiSearchProvider(
+        config.searchapi_api_url, config.searchapi_api_key or "", config.searchapi_timeout,
+        verify=config.ssl_verify_enabled, resolve_links=False,
+    )
+
+
+async def call_searchapi_search(query: str, max_results: int = 6) -> list[dict] | None:
+    """Return normalized SearchApi candidates; a provider failure raises like SpecStream's."""
+    if not config.provider_enabled("searchapi"):
+        return None
+    api_key = config.searchapi_api_key
+    if not api_key:
+        return None
+    data = await _decode_provider_json(
+        await _searchapi_search_provider().search(query, max_results=max_results),
+        provider="searchapi",
+    )
+    if not data.get("ok"):
+        raise ProviderCallError(
+            str(data.get("error_type") or "provider_error"),
+            str(data.get("error") or "SearchApi search failed"),
+            additional_secrets=(api_key,),
+        )
+    results = data.get("results")
+    if not isinstance(results, list):
+        raise ProviderCallError("parse_error", source_message("SearchApi search payload is missing results"))
     return [item for item in results if isinstance(item, dict)]
 
 
@@ -3701,6 +3754,27 @@ async def _test_specstream_connection() -> dict[str, Any]:
             "response_time_ms": _elapsed_ms(start)}
 
 
+async def _test_searchapi_connection() -> dict[str, Any]:
+    """Run one small search; each call counts against the SearchApi quota."""
+    if disabled := _provider_disabled_result("searchapi"):
+        return disabled
+    if not config.searchapi_api_key:
+        return {"status": "not_configured", "message": source_message("SEARCHAPI_API_KEY is not configured.")}
+    start = time.time()
+    data = await _decode_provider_json(
+        await _searchapi_probe_provider().search("searchapi connectivity check", max_results=1),
+        provider="searchapi",
+    )
+    if not data.get("ok"):
+        error_type = str(data.get("error_type") or "")
+        status = error_type if error_type in APPROVED_PROVIDER_ERROR_TYPES else "warning"
+        error = data.get("error") or source_message("request did not succeed")
+        return {"status": status, "message": source_message("SearchApi search: {0}", error),
+                "response_time_ms": _elapsed_ms(start)}
+    return {"status": "ok", "message": source_message("SearchApi search API is available"),
+            "response_time_ms": _elapsed_ms(start)}
+
+
 async def _test_yuanbao_connection() -> dict[str, Any]:
     """Run one small search; each call counts against the Tencent Cloud quota."""
     if disabled := _provider_disabled_result("yuanbao"):
@@ -3728,6 +3802,7 @@ DOCTOR_PROBE_PROVIDERS = {
     "deepseek_connection_test": "deepseek",
     "yuanbao_connection_test": "yuanbao",
     "specstream_connection_test": "specstream",
+    "searchapi_connection_test": "searchapi",
 }
 DOCTOR_PROBE_NEUTRAL_STATUSES = {"not_configured", "configured", "skipped", "disabled"}
 
@@ -3774,6 +3849,7 @@ PROBE_KIND: dict[str, str] = {
     "yuanbao": "live",
     "deepseek": "live",
     "specstream": "live",
+    "searchapi": "live",
     "anysearch": "live",
     "sciverse": "live",
     "zhipu-mcp-reader": "shared:zhipu-mcp",
@@ -3790,6 +3866,7 @@ _LIVE_PROBES: dict[str, Any] = {
     "yuanbao": _test_yuanbao_connection,
     "deepseek": _test_deepseek_connection,
     "specstream": _test_specstream_connection,
+    "searchapi": _test_searchapi_connection,
     "anysearch": _test_anysearch_connection,
     "sciverse": _test_sciverse_connection,
     "firecrawl": _test_firecrawl_presence,
@@ -4012,6 +4089,13 @@ async def doctor() -> dict[str, Any]:
     except Exception as e:
         info["specstream_connection_test"] = {"status": "error", "message": sanitize_provider_error_message(e)}
 
+    try:
+        info["searchapi_connection_test"] = await _test_searchapi_connection()
+    except httpx.TimeoutException:
+        info["searchapi_connection_test"] = {"status": "timeout", "message": source_message("SearchApi API request timed out")}
+    except Exception as e:
+        info["searchapi_connection_test"] = {"status": "error", "message": sanitize_provider_error_message(e)}
+
     _record_doctor_probes(info)
     info["provider_health"] = provider_health_status()
 
@@ -4081,7 +4165,7 @@ async def doctor() -> dict[str, Any]:
     else:
         info["jev_connection_test"] = {"status": "skipped", "message": source_message('Using local routing; no Jev probe was sent.')}
     retrieval_tests = [*main_connection_tests.values(), *(info.get(f"{name}_connection_test", {}) for name in (
-        "exa", "tavily", "jina", "firecrawl", "zhipu", "zhipu_mcp", "context7", "tinyfish", "deepseek", "yuanbao", "specstream",
+        "exa", "tavily", "jina", "firecrawl", "zhipu", "zhipu_mcp", "context7", "tinyfish", "deepseek", "yuanbao", "specstream", "searchapi",
     ))]
     retrieval_ready = any(test.get("status") in {"ok", "configured"} for test in retrieval_tests)
     info["retrieval_connection_verified"] = any(test.get("status") == "ok" for test in retrieval_tests)
@@ -4272,7 +4356,7 @@ async def _smoke_mock(start: float) -> dict[str, Any]:
             "fallback_chain": MAIN_SEARCH_FALLBACK_CHAIN,
             "ok": True,
         },
-        "web_search": {"configured": ["zhipu"], "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"], "ok": True},
+        "web_search": {"configured": ["zhipu"], "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream", "searchapi"], "ok": True},
         "docs_search": {"configured": ["context7"], "fallback_chain": ["context7", "exa"], "ok": True},
         "web_fetch": {"configured": ["tavily"], "fallback_chain": ["tavily", "jina", "zhipu-mcp-reader", "firecrawl", "tinyfish", "deepseek", "specstream"], "ok": True},
         "vertical_search": {
@@ -4503,7 +4587,7 @@ async def _smoke_mock(start: float) -> dict[str, Any]:
         **minimum_status,
         "web_search": {
             "configured": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish"],
-            "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream"],
+            "fallback_chain": ["zhipu", "zhipu-mcp", "tavily", "firecrawl", "tinyfish", "deepseek", "yuanbao", "specstream", "searchapi"],
             "ok": True,
         },
         "docs_search": {"configured": ["context7", "exa"], "fallback_chain": ["context7", "exa"], "ok": True},

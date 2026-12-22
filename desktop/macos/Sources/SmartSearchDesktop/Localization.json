@@ -18323,6 +18323,42 @@
     "SpecStream API 请求超时",
     "SpecStream API request timed out"
   ],
+  "SEARCHAPI_API_KEY is not configured.": [
+    "SEARCHAPI_API_KEY 未设置。",
+    "SEARCHAPI_API_KEY is not configured."
+  ],
+  "SearchApi returned a redirect (HTTP {0}) to {1}; redirects are not followed. Check the SearchApi API URL.": [
+    "SearchApi 返回了重定向（HTTP {0}），目标为 {1}；不会跟随重定向，请检查 SearchApi 接口地址。",
+    "SearchApi returned a redirect (HTTP {0}) to {1}; redirects are not followed. Check the SearchApi API URL."
+  ],
+  "SearchApi search response is not a JSON object": [
+    "SearchApi 搜索响应不是 JSON 对象",
+    "SearchApi search response is not a JSON object"
+  ],
+  "SearchApi search response has malformed organic_results": [
+    "SearchApi 搜索响应的 organic_results 格式不对",
+    "SearchApi search response has malformed organic_results"
+  ],
+  "SearchApi search failed: {0}": [
+    "SearchApi 搜索失败：{0}",
+    "SearchApi search failed: {0}"
+  ],
+  "SearchApi search payload is missing results": [
+    "SearchApi 搜索结果缺少 results",
+    "SearchApi search payload is missing results"
+  ],
+  "SearchApi search: {0}": [
+    "SearchApi 搜索：{0}",
+    "SearchApi search: {0}"
+  ],
+  "SearchApi search API is available": [
+    "SearchApi 搜索 API 可用",
+    "SearchApi search API is available"
+  ],
+  "SearchApi API request timed out": [
+    "SearchApi API 请求超时",
+    "SearchApi API request timed out"
+  ],
   "{0} (answer partial: {1})": [
     "{0}（答案不完整：{1}）",
     "{0} (answer partial: {1})"

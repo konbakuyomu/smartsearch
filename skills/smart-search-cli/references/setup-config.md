@@ -104,6 +104,8 @@
 - `DEEPSEEK_API_URL` defaults to `https://api.deepseek.com`, and `DEEPSEEK_TIMEOUT_SECONDS` defaults to `60` and covers both DeepSeek search and fetch reads. Each successful DeepSeek request is billed.
 - SpecStream is experimental and has no `setup --non-interactive` flag: save `SPECSTREAM_API_KEY` with `smart-search config set` or on the App's Providers page, only when the user asks for it. It joins `web_search` and `web_fetch` and never satisfies `main_search` or `docs_search`. `SPECSTREAM_SEARCH_API_URL` defaults to `https://api.specstream.ai/v1/web-search`, `SPECSTREAM_FETCH_API_URL` to `https://api.specstream.ai/v1/extract`, and `SPECSTREAM_TIMEOUT_SECONDS` to `30` for both reads.
 
+- SearchApi is experimental and has no `setup --non-interactive` flag: save `SEARCHAPI_API_KEY` with `smart-search config set` or on the App's Providers page, only when the user asks for it. It joins `web_search` only and never satisfies `main_search`, `docs_search` or `web_fetch`. `SEARCHAPI_API_URL` defaults to `https://www.searchapi.io/api/v1/search`, `SEARCHAPI_TIMEOUT_SECONDS` to `30`, and `SEARCHAPI_RESOLVE_LINKS` to `true`.
+
 ## Provider Failure Cooldown
 
 - Optional providers (`web_search`, `docs_search`, `web_fetch`, `vertical_search`) are additive. When one keeps failing, Smart Search records it in `provider_health.json` next to `config.json` and skips it instead of re-calling it on every invocation. Search-model channels also respect the shared health gate.

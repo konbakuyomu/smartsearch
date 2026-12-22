@@ -7,6 +7,7 @@ from .xai_responses import XAIResponsesSearchProvider
 from .exa import ExaSearchProvider
 from .jina import JinaReaderProvider
 from .sciverse import SciverseProvider
+from .searchapi import SearchApiSearchProvider
 from .specstream import SpecStreamFetchProvider, SpecStreamSearchProvider
 from .tinyfish import TinyFishFetchProvider, TinyFishSearchProvider
 from .yuanbao import YuanbaoSearchProvider
@@ -24,6 +25,7 @@ __all__ = [
     "ExaSearchProvider",
     "JinaReaderProvider",
     "SciverseProvider",
+    "SearchApiSearchProvider",
     "SpecStreamFetchProvider",
     "SpecStreamSearchProvider",
     "TinyFishFetchProvider",
