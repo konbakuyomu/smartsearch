@@ -146,8 +146,9 @@ async def test_zero_results_is_a_successful_empty_response(fake_client, payload)
 
 
 @pytest.mark.asyncio
-async def test_other_error_on_200_is_a_redacted_provider_error(fake_client):
-    fake_client.searches = [_response({"error": f"Something broke for api_key={KEY}"})]
+@pytest.mark.parametrize("error", [f"Something broke for api_key={KEY}", {"message": "Something broke"}])
+async def test_other_error_on_200_is_a_redacted_provider_error(fake_client, error):
+    fake_client.searches = [_response({"search_metadata": {"status": "Error"}, "error": error})]
 
     data = await _search()
 
@@ -196,6 +197,8 @@ async def test_timeout_is_classified(fake_client):
     {"content": b"<html>not json</html>"},
     {"payload": ["not", "an", "object"]},
     {"payload": {"organic_results": "not a list"}},
+    {"payload": {}},
+    {"payload": {"organic_results": [{"title": "no link"}, "not a row"]}},
 ])
 async def test_invalid_json_or_malformed_payload_is_a_parse_error(fake_client, body):
     fake_client.searches = [_response(**body)]

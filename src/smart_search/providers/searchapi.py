@@ -188,15 +188,17 @@ class SearchApiSearchProvider(BaseSearchProvider):
                         source_message("SearchApi search response is not a JSON object"),
                     )
                 error = payload.get("error")
-                if isinstance(error, str) and error.strip() and error.strip() != NO_RESULTS_ERROR:
+                message = error.strip() if isinstance(error, str) else str(error or "")
+                if message and message != NO_RESULTS_ERROR:
                     raise ProviderCallError(
                         "provider_error",
-                        source_message("SearchApi search failed: {0}", error.strip()[:_MAX_ERROR_LENGTH]),
+                        source_message("SearchApi search failed: {0}", message[:_MAX_ERROR_LENGTH]),
                         additional_secrets=(self.api_key,),
                     )
-                # Zero results: HTTP 200 with the no-results error, or with no organic_results at all.
                 items = payload.get("organic_results")
-                if items is None:
+                # Zero results: the no-results error, or a completed search (it has
+                # search_metadata) without organic_results. Anything else is not an answer.
+                if items is None and (message or payload.get("search_metadata")):
                     items = []
                 if not isinstance(items, list):
                     raise ProviderCallError(
@@ -210,6 +212,11 @@ class SearchApiSearchProvider(BaseSearchProvider):
                         normalized.append(row)
                     if len(normalized) >= limit:
                         break
+                if items and not normalized:
+                    raise ProviderCallError(
+                        "parse_error",
+                        source_message("SearchApi search response has malformed organic_results"),
+                    )
                 if self.resolve_links:
                     await self._resolve_redirects(client, normalized)
             for row in normalized:

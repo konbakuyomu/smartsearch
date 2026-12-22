@@ -3755,7 +3755,7 @@ async def _test_specstream_connection() -> dict[str, Any]:
 
 
 async def _test_searchapi_connection() -> dict[str, Any]:
-    """Run one small search; each call counts against the SearchApi quota."""
+    """Run one small live search, without resolving redirect links."""
     if disabled := _provider_disabled_result("searchapi"):
         return disabled
     if not config.searchapi_api_key:
